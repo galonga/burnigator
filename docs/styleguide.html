@@ -1,0 +1,733 @@
+<!doctype html>
+<!--
+  Burnigator style guide: every shared component from assets/design-system.css with its states.
+  It loads the real app stylesheets and uses the same markup the PHP pages and JS builders emit,
+  so it never drifts from the app. Open it via `php -S 127.0.0.1:8080` at /docs/styleguide.html,
+  or straight from disk. Not part of the release zip (see .gitattributes).
+  When you add or change a component, add or update its specimen here.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Burnigator style guide</title>
+    <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="../assets/style.css" />
+    <link rel="stylesheet" href="../assets/design-system.css" />
+    <style>
+      /* Style guide chrome only (sg- prefix). Components below use the app's own classes. */
+      .sg {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .sg-nav {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        overflow: auto;
+        padding: var(--space-5) var(--space-4);
+        background: var(--color-surface-low);
+        border-right: var(--card-border);
+      }
+      .sg-nav h1 {
+        margin: 0 0 var(--space-1);
+        font-size: var(--type-title-small);
+        font-weight: 500;
+      }
+      .sg-nav p {
+        margin: 0 0 var(--space-4);
+        color: var(--color-on-surface-variant);
+        font-size: var(--type-small);
+      }
+      .sg-nav a {
+        display: block;
+        padding: 6px 10px;
+        border-radius: var(--shape-compact);
+        color: var(--color-on-surface);
+        font-size: var(--type-label);
+        text-decoration: none;
+      }
+      .sg-nav a:hover {
+        background: color-mix(in srgb, var(--color-on-surface) var(--state-hover), transparent);
+      }
+      .sg-theme {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-2);
+        margin-top: var(--space-5);
+        font-size: var(--type-small);
+      }
+      .sg-theme label {
+        display: grid;
+        gap: 2px;
+      }
+      .sg-theme input[type='color'] {
+        width: 100%;
+        height: 32px;
+      }
+      .sg-theme .button-text {
+        grid-column: 1 / -1;
+        justify-self: start;
+      }
+      .sg-main {
+        min-width: 0;
+        padding: var(--space-5) max(4vw, var(--space-4)) var(--space-6);
+      }
+      .sg-section {
+        max-width: 1100px;
+        margin: 0 0 var(--space-6);
+        scroll-margin-top: var(--space-4);
+      }
+      .sg-section > h2 {
+        margin: 0 0 var(--space-1);
+        font-size: var(--type-headline);
+        font-weight: 500;
+      }
+      .sg-section > p {
+        max-width: 72ch;
+        margin: 0 0 var(--space-4);
+        color: var(--color-on-surface-variant);
+      }
+      .sg-spec {
+        margin: 0 0 var(--space-5);
+      }
+      .sg-spec > h3 {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-2);
+        font-size: var(--type-body);
+        font-weight: 500;
+      }
+      .sg-spec > h3 code,
+      .sg-label code {
+        color: var(--color-on-surface-variant);
+        font-size: var(--type-small);
+        font-weight: 400;
+      }
+      .sg-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+      }
+      .sg-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: var(--space-4);
+        align-items: start;
+      }
+      .sg-label {
+        display: block;
+        margin: 0 0 var(--space-1);
+        color: var(--color-on-surface-variant);
+        font-size: var(--type-small);
+      }
+      .sg-swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: var(--space-2);
+      }
+      .sg-swatch {
+        overflow: hidden;
+        border: var(--card-border);
+        border-radius: var(--shape-compact);
+        background: var(--color-surface-high);
+        font-size: var(--type-small);
+      }
+      .sg-swatch i {
+        display: block;
+        height: 44px;
+      }
+      .sg-swatch span {
+        display: block;
+        padding: 6px 8px;
+        overflow-wrap: anywhere;
+      }
+      .sg-swatch b {
+        display: block;
+        font-weight: 500;
+      }
+      .sg-type > div {
+        display: grid;
+        grid-template-columns: 170px minmax(0, 1fr);
+        align-items: baseline;
+        gap: var(--space-3);
+        padding: var(--space-2) 0;
+        border-bottom: var(--card-border);
+      }
+      .sg-boxes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+        align-items: end;
+      }
+      .sg-box {
+        display: grid;
+        place-items: center;
+        width: 96px;
+        height: 72px;
+        background: var(--color-surface-high);
+        font-size: var(--type-small);
+        text-align: center;
+      }
+      .sg-space {
+        display: grid;
+        gap: var(--space-1);
+        font-size: var(--type-small);
+      }
+      .sg-space i {
+        display: block;
+        height: 12px;
+        background: var(--color-primary-container);
+        border-radius: 2px;
+      }
+      .sg-stage {
+        padding: var(--space-4);
+        border-radius: var(--shape-card);
+        background: var(--color-map-background);
+      }
+      /* The menu is absolutely positioned under its chip, as in the app; reserve room for it. */
+      .sg-menu {
+        grid-column: 1 / -1;
+        min-height: 260px;
+      }
+      .sg-track {
+        position: relative;
+        height: 64px;
+        border: var(--card-border);
+        border-radius: var(--shape-compact);
+        background: var(--color-surface-timetable);
+      }
+      .sg-track .timeline-event-wrap {
+        position: absolute;
+        top: 8px;
+        height: 48px;
+      }
+      .sg-track .timeline-event {
+        width: 100%;
+        height: 100%;
+      }
+      @media (max-width: 800px) {
+        .sg {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .sg-nav {
+          position: static;
+          height: auto;
+          border-right: 0;
+          border-bottom: var(--card-border);
+        }
+        .sg-nav nav {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 2px;
+        }
+        .sg-type > div {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sg">
+      <aside class="sg-nav">
+        <h1>Burnigator style guide</h1>
+        <p>Live components from <code>assets/design-system.css</code>. Rules in <code>DESIGN_SYSTEM.md</code>.</p>
+        <nav aria-label="Sections">
+          <a href="#foundations">Foundations</a>
+          <a href="#buttons">Buttons</a>
+          <a href="#chips">Chips and tabs</a>
+          <a href="#fields">Form fields</a>
+          <a href="#switches">Switches and toggles</a>
+          <a href="#cards">Cards</a>
+          <a href="#editors">Admin editors</a>
+          <a href="#overlays">Popups and menus</a>
+          <a href="#timetable">Timetable</a>
+          <a href="#feedback">Feedback and status</a>
+        </nav>
+        <form class="sg-theme" id="sg-theme" aria-label="Try a theme palette">
+          <label>Primary<input type="color" name="primary" value="#305EAA" /></label>
+          <label>Accent<input type="color" name="accent" value="#E94F85" /></label>
+          <label>Alert<input type="color" name="alert" value="#E63D1A" /></label>
+          <label>Background<input type="color" name="background" value="#E6D0BB" /></label>
+          <button type="reset" class="button-text">Reset to defaults</button>
+        </form>
+      </aside>
+
+      <main class="sg-main">
+        <!-- Foundations -->
+        <section class="sg-section" id="foundations">
+          <h2>Foundations</h2>
+          <p>
+            Colour swatches read the live token values, so they follow the palette picker in the sidebar. Depth comes
+            from surface tone; shadows are only for surfaces that float.
+          </p>
+          <div class="sg-spec">
+            <h3>Colour tokens</h3>
+            <div class="sg-swatches" id="sg-swatches"></div>
+          </div>
+          <div class="sg-spec sg-type">
+            <h3>Type scale <code>--font-ui</code></h3>
+            <div><span class="sg-label"><code>--type-display</code> 36px</span><span style="font-size: var(--type-display); font-weight: 500">Feuerwerk Open Air</span></div>
+            <div><span class="sg-label"><code>--type-headline</code> 28px</span><span style="font-size: var(--type-headline); font-weight: 500">Dashboard</span></div>
+            <div><span class="sg-label"><code>--type-title</code> 20px</span><span style="font-size: var(--type-title); font-weight: 500">Places</span></div>
+            <div><span class="sg-label"><code>--type-title-small</code> 18px</span><span style="font-size: var(--type-title-small); font-weight: 500">General settings</span></div>
+            <div><span class="sg-label"><code>--type-body</code> 16px</span><span style="font-size: var(--type-body)">The event runs for seven days from this day.</span></div>
+            <div><span class="sg-label"><code>--type-label</code> 14px</span><span style="font-size: var(--type-label); font-weight: 600">Event title</span></div>
+            <div><span class="sg-label"><code>--type-caption</code> 12px</span><span style="font-size: var(--type-caption); color: var(--color-on-surface-variant)">Stage · 12 events</span></div>
+          </div>
+          <div class="sg-spec">
+            <h3>Shape</h3>
+            <div class="sg-boxes">
+              <div class="sg-box" style="border-radius: var(--shape-compact)">compact<br />8px</div>
+              <div class="sg-box" style="border-radius: var(--shape-tab) var(--shape-tab) 0 0">tab<br />10px</div>
+              <div class="sg-box" style="border-radius: var(--shape-card)">card<br />12px</div>
+              <div class="sg-box" style="border-radius: var(--shape-control)">control<br />12px</div>
+              <div class="sg-box" style="border-radius: var(--shape-dialog)">dialog<br />20px</div>
+              <div class="sg-box" style="border-radius: var(--button-radius); height: 42px">button</div>
+            </div>
+          </div>
+          <div class="sg-spec">
+            <h3>Elevation and edges</h3>
+            <div class="sg-boxes">
+              <div class="sg-box" style="border: var(--card-border); border-radius: var(--shape-card)">--card-border<br />0.5px</div>
+              <div class="sg-box" style="box-shadow: var(--elevation-1); border-radius: var(--shape-card)">--elevation-1</div>
+              <div class="sg-box" style="box-shadow: var(--elevation-2); border-radius: var(--shape-card)">--elevation-2</div>
+              <div class="sg-box" style="box-shadow: var(--elevation-3); border-radius: var(--shape-card)">--elevation-3</div>
+            </div>
+          </div>
+          <div class="sg-spec">
+            <h3>Spacing</h3>
+            <div class="sg-space">
+              <span><i style="width: var(--space-1)"></i><code>--space-1</code> 4px</span>
+              <span><i style="width: var(--space-2)"></i><code>--space-2</code> 8px</span>
+              <span><i style="width: var(--space-3)"></i><code>--space-3</code> 12px</span>
+              <span><i style="width: var(--space-4)"></i><code>--space-4</code> 16px</span>
+              <span><i style="width: var(--space-5)"></i><code>--space-5</code> 24px</span>
+              <span><i style="width: var(--space-6)"></i><code>--space-6</code> 32px</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Buttons -->
+        <section class="sg-section" id="buttons">
+          <h2>Buttons</h2>
+          <p>
+            Five named styles plus Chip. Destructive actions use Primary with the alert colour. Hover, focus (Tab key) and
+            press are live; disabled and busy are shown statically.
+          </p>
+          <div class="sg-spec">
+            <h3>Primary <code>.button.button-primary</code></h3>
+            <div class="sg-row">
+              <button type="button" class="button button-primary">Save changes</button>
+              <button type="button" class="button button-primary" disabled>Disabled</button>
+              <button type="button" class="button button-primary" aria-busy="true">Saving…</button>
+              <button type="button" class="button button-primary button-danger danger">Delete event</button>
+            </div>
+          </div>
+          <div class="sg-spec">
+            <h3>Secondary <code>.button.button-secondary</code></h3>
+            <div class="sg-row">
+              <button type="button" class="button button-secondary">Export map</button>
+              <button type="button" class="button button-secondary subtle program-add"><i class="fa-solid fa-plus" aria-hidden="true"></i>Add event</button>
+              <button type="button" class="button button-secondary" disabled>Disabled</button>
+            </div>
+          </div>
+          <div class="sg-spec">
+            <h3>Light <code>.button-light</code></h3>
+            <div class="sg-row">
+              <button type="button" class="button-light">Light action</button>
+              <button type="button" class="button-light program-tooltip-favorite" aria-label="Favourite"><i class="fa-regular fa-heart" aria-hidden="true"></i></button>
+              <button type="button" class="button-light program-tooltip-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              <button type="button" class="button-light" disabled>Disabled</button>
+            </div>
+          </div>
+          <div class="sg-spec">
+            <h3>Outlined <code>.button-outlined</code></h3>
+            <div class="sg-row">
+              <button type="button" class="button button-outlined">Restore default colours</button>
+              <button type="button" class="button-outlined install-app-button"><i class="fa-solid fa-download" aria-hidden="true"></i>Install app</button>
+              <button type="button" class="button button-outlined" disabled>Disabled</button>
+            </div>
+          </div>
+          <div class="sg-spec">
+            <h3>Text <code>.button-text</code></h3>
+            <div class="sg-row">
+              <a href="#buttons" class="button-text">Show programme</a>
+              <button type="button" class="button-text" disabled>Disabled</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chips -->
+        <section class="sg-section" id="chips">
+          <h2>Chips and tabs</h2>
+          <p>Selection uses <code>.active</code> plus <code>aria-pressed</code> or <code>aria-selected</code>. Click to toggle.</p>
+          <div class="sg-spec">
+            <h3>Chip buttons <code>.chip-button</code></h3>
+            <div class="sg-row" data-sg-toggle>
+              <button type="button" class="chip-button active" aria-pressed="true">All</button>
+              <button type="button" class="chip-button" aria-pressed="false">Stages</button>
+              <button type="button" class="chip-button" aria-pressed="false">Food</button>
+              <button type="button" class="chip-button" disabled>Disabled</button>
+            </div>
+          </div>
+          <div class="sg-spec">
+            <h3>Visitor tabs <code>.visitor-tab.chip-button</code></h3>
+            <div class="topbar" style="height: auto; padding: 10px 16px; border-radius: var(--shape-card)">
+              <h1>Feuerwerk Open Air</h1>
+              <nav class="visitor-nav">
+                <div class="visitor-tabs" role="tablist" data-sg-tabs>
+                  <button class="visitor-tab chip-button active" type="button" role="tab" aria-selected="true">WWW</button>
+                  <button class="visitor-tab chip-button" type="button" role="tab" aria-selected="false">Map</button>
+                  <button class="visitor-tab chip-button refresh-button" type="button" aria-label="Refresh"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span>Refresh</span></button>
+                </div>
+              </nav>
+            </div>
+          </div>
+          <div class="sg-spec">
+            <h3>Admin view tabs <code>.admin-view-tab.chip-button</code></h3>
+            <nav class="admin-view-tabs" role="tablist" data-sg-tabs>
+              <button class="admin-view-tab chip-button active" type="button" role="tab" aria-selected="true">Dashboard</button>
+              <button class="admin-view-tab chip-button" type="button" role="tab" aria-selected="false">Places and programme</button>
+              <button class="admin-view-tab chip-button" type="button" role="tab" aria-selected="false">Configuration</button>
+            </nav>
+          </div>
+          <div class="sg-spec">
+            <h3>Day tabs and filters <code>.timetable-day.chip-button</code></h3>
+            <div class="timetable-filter-row" data-sg-toggle>
+              <button type="button" class="chip-button timetable-day timetable-filter-button favorite-filter" aria-pressed="false"><i class="filter-favorite-icon fa-regular fa-heart" aria-hidden="true"></i><span>Favourites</span></button>
+              <button type="button" class="chip-button timetable-day timetable-filter-button" aria-pressed="false" aria-expanded="false"><i class="fa-solid fa-filter" aria-hidden="true"></i><span>Categories</span><span class="event-category-filter-count"></span></button>
+            </div>
+            <div class="timetable-days" role="tablist" data-sg-tabs style="margin-top: var(--space-3)">
+              <button type="button" class="chip-button timetable-day active" role="tab" aria-selected="true">Friday</button>
+              <button type="button" class="chip-button timetable-day" role="tab" aria-selected="false">Saturday</button>
+              <button type="button" class="chip-button timetable-day" role="tab" aria-selected="false">Sunday</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fields -->
+        <section class="sg-section" id="fields">
+          <h2>Form fields</h2>
+          <p>42px minimum height (44px on phones), <code>--shape-control</code>, shared focus ring. Invalid fields use <code>aria-invalid="true"</code>.</p>
+          <div class="config-card">
+            <div class="sg-grid">
+              <label><span>Event title</span><input value="Feuerwerk Open Air" maxlength="100" /></label>
+              <label><span>Link (https://…)</span><input type="url" placeholder="https://" /></label>
+              <label><span>Invalid</span><input value="" placeholder="Event title" aria-invalid="true" /></label>
+              <label><span>Disabled</span><input value="Read only" disabled /></label>
+              <label><span>First day of the event</span><select><option>Thursday</option><option>Friday</option></select></label>
+              <label><span>Search</span><input type="search" placeholder="Search places" /></label>
+              <label><span>Start</span><input type="time" value="19:30" /></label>
+              <label><span>Map image (PNG/JPG)</span><input type="file" accept="image/png,image/jpeg" /></label>
+            </div>
+            <label><span>Text (max. 300 characters)</span><textarea rows="3">Shuttle buses leave from the main gate every 20 minutes.</textarea></label>
+            <p class="hint">Hint text sits under a field in <code>.hint</code>.</p>
+          </div>
+        </section>
+
+        <!-- Switches -->
+        <section class="sg-section" id="switches">
+          <h2>Switches and toggles</h2>
+          <p>Binary options use the Material-style switch. Settings use a labelled checkbox row.</p>
+          <div class="sg-grid">
+            <div>
+              <span class="sg-label">Switch <code>.category-toggle</code> / <code>.program-toggle</code></span>
+              <div class="sg-row">
+                <label class="category-toggle"><input type="checkbox" checked aria-label="Show category" /><span>Show category</span></label>
+                <label class="category-toggle"><input type="checkbox" aria-label="Show names" /><span>Show names</span></label>
+                <label class="program-toggle"><input type="checkbox" checked /><span>Has programme</span></label>
+              </div>
+            </div>
+            <div>
+              <span class="sg-label">Setting row <code>.setting-toggle</code></span>
+              <label class="setting-toggle"><input type="checkbox" checked /><span>Show the SoundCloud player to visitors</span></label>
+              <label class="setting-toggle"><input type="checkbox" /><span>Offer browser translation</span></label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cards -->
+        <section class="sg-section" id="cards">
+          <h2>Cards</h2>
+          <p>
+            Three Material 3 card types. Filled and outlined cards share the 0.5px <code>--card-border</code>; only elevated
+            surfaces have a shadow. No accent stripes.
+          </p>
+          <div class="sg-spec">
+            <h3>Filled <code>.config-card</code> with nested groups</h3>
+            <section class="config-card">
+              <h2>Appearance</h2>
+              <p class="hint">Adjust colours, logo and map display.</p>
+              <section class="theme-settings">
+                <h3>Main app colours</h3>
+                <p class="hint">Nested groups sit one tone deeper on <code>--color-surface-container</code>.</p>
+                <button type="button" class="button button-outlined">Restore default colours</button>
+              </section>
+              <div class="account-settings-group">
+                <h3>Owner account</h3>
+                <label><span>Current password</span><input type="password" value="placeholder" /></label>
+              </div>
+              <button type="button" class="button button-primary">Save appearance</button>
+            </section>
+          </div>
+          <div class="sg-spec">
+            <h3>Dashboard cards <code>.config-card.dashboard-card</code></h3>
+            <div class="dashboard-grid">
+              <section class="config-card dashboard-card">
+                <h3>Visitors</h3>
+                <div class="stats-totals">
+                  <div class="stats-total"><strong>1,284</strong><span>Visits today</span></div>
+                  <div class="stats-total"><strong>312</strong><span>Favourites</span></div>
+                </div>
+                <button type="button" class="button button-secondary">Open statistics</button>
+              </section>
+              <section class="config-card dashboard-card">
+                <h3>Security check</h3>
+                <p class="database-status is-ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Data files are not publicly readable.</span></p>
+                <p class="database-status is-error"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>The site is not served over HTTPS.</span></p>
+                <button type="button" class="button button-secondary">Open configuration</button>
+              </section>
+            </div>
+          </div>
+          <div class="sg-grid">
+            <div>
+              <span class="sg-label">Outlined: place row <code>.place-list-entry</code></span>
+              <div class="place-list-entry">
+                <button type="button" class="place-item button-light"><span class="place-item-icon" style="background-color: #e94f85"><i class="poi-glyph fa-solid fa-music"></i></span><span class="place-item-copy"><span class="place-item-name">Main Stage</span><small class="place-item-category">Stages</small></span></button>
+                <a class="poi-program-link button-outlined" href="#cards">Show programme</a>
+              </div>
+              <div class="place-list-entry">
+                <button type="button" class="place-item button-light"><span class="place-item-icon" style="background-color: #f6d848"><i class="poi-glyph fa-solid fa-mug-hot"></i></span><span class="place-item-copy"><span class="place-item-name">Kaffeeklatsch</span><small class="place-item-category">Food and drink</small></span></button>
+              </div>
+            </div>
+            <div>
+              <span class="sg-label">Outlined: legend row <code>.legend-row</code></span>
+              <div class="legend-row">
+                <i style="background-color: #e94f85"></i><span class="legend-name">Stages</span>
+                <div class="category-controls">
+                  <label class="category-toggle"><input type="checkbox" aria-label="Show names" /><span>Names</span></label>
+                  <label class="category-toggle"><input type="checkbox" checked aria-label="Show category" /><span>Show</span></label>
+                </div>
+              </div>
+            </div>
+            <div>
+              <span class="sg-label">Outlined: pinboard post <code>.pinboard-post</code></span>
+              <article class="pinboard-post">
+                <header><strong class="pinboard-author">Blue Otter</strong><time>Fri 18:42</time></header>
+                <p>Found a black rain jacket near the lake stage. It is at the info point now.</p>
+                <button type="button" class="button button-secondary">Edit</button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Admin editors -->
+        <section class="sg-section" id="editors">
+          <h2>Admin editors</h2>
+          <p>Expandable rows keep a disclosure affordance. Click a POI summary to open or close it.</p>
+          <div class="sg-grid">
+            <div>
+              <span class="sg-label">POI card <code>details.poi-card</code>, closed and selected</span>
+              <details class="poi-card">
+                <summary class="poi-summary button-light"><span class="poi-summary-icon" style="background-color: #305eaa"><i class="poi-glyph fa-solid fa-circle-info"></i></span><span class="poi-summary-name">Info point</span></summary>
+                <div class="poi-fields"><input placeholder="Name" value="Info point" /></div>
+              </details>
+              <details class="poi-card poi-selected">
+                <summary class="poi-summary button-light"><span class="poi-summary-icon" style="background-color: #e94f85"><i class="poi-glyph fa-solid fa-music"></i></span><span class="poi-summary-name">Main Stage</span></summary>
+                <div class="poi-fields"><input placeholder="Name" value="Main Stage" /></div>
+              </details>
+            </div>
+            <div>
+              <span class="sg-label">POI card, open, with programme editor</span>
+              <details class="poi-card" open>
+                <summary class="poi-summary button-light"><span class="poi-summary-icon" style="background-color: #e94f85"><i class="poi-glyph fa-solid fa-music"></i></span><span class="poi-summary-name">Lake Stage</span></summary>
+                <div class="poi-fields">
+                  <input placeholder="Name" value="Lake Stage" />
+                  <label class="program-toggle"><input type="checkbox" checked /><span>Has programme</span></label>
+                  <details class="program-editor" open>
+                    <summary class="button-secondary">Programme</summary>
+                    <details class="program-day" open>
+                      <summary class="program-day-summary"><span>Friday</span><span class="program-day-count">2</span></summary>
+                      <div class="program-day-entries">
+                        <details class="program-event-card">
+                          <summary class="program-event-summary"><span class="program-event-summary-time">19:30–21:00</span><span class="program-event-summary-title">Sunset set: Kalinka</span></summary>
+                        </details>
+                        <details class="program-event-card" open>
+                          <summary class="program-event-summary"><span class="program-event-summary-time">21:15</span><span class="program-event-summary-title">New event</span></summary>
+                          <div class="program-entry">
+                            <input type="time" value="21:15" aria-label="Start" />
+                            <input type="time" value="" aria-label="End" />
+                            <input type="text" placeholder="Event title" aria-invalid="true" />
+                          </div>
+                          <p class="program-entry-hint" role="status">Add a title.</p>
+                          <div class="program-event-actions"><button type="button" class="button button-primary program-event-save">Save event</button><button type="button" class="button button-primary button-danger danger program-event-delete">Delete event</button></div>
+                        </details>
+                      </div>
+                    </details>
+                  </details>
+                </div>
+              </details>
+            </div>
+            <div>
+              <span class="sg-label">Independent timeline <code>.independent-timeline-card</code></span>
+              <div class="independent-timeline-card">
+                <div class="independent-timeline-heading"><h3>Event-wide timeline</h3></div>
+                <input class="timeline-name-input" value="Workshops" />
+                <div class="poi-actions independent-timeline-actions"><button type="button" class="button button-primary poi-save">Save</button><button type="button" class="button button-primary button-danger danger">Delete</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Overlays -->
+        <section class="sg-section" id="overlays">
+          <h2>Popups and menus</h2>
+          <p>Elevated surfaces: no border, a shadow. Shown here on the map background.</p>
+          <div class="sg-stage sg-grid">
+            <div>
+              <span class="sg-label">Event details <code>.program-event-popup</code></span>
+              <div class="program-event-popup">
+                <div class="program-tooltip-header">
+                  <strong class="program-tooltip-title">Sunset set: Kalinka</strong>
+                  <button type="button" class="program-tooltip-favorite button-light" aria-label="Favourite"><i class="fa-solid fa-heart" aria-hidden="true"></i></button>
+                  <button type="button" class="program-tooltip-close button-light" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                </div>
+                <p class="program-tooltip-changed"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Changed recently</p>
+                <p class="program-tooltip-host">Main Stage · Fri 19:30–21:00</p>
+                <p class="program-tooltip-description">Warm house and disco edits while the sun goes down over the lake.</p>
+                <a class="program-tooltip-translate button-outlined" href="#overlays">Translate description</a>
+              </div>
+            </div>
+            <div>
+              <span class="sg-label">Map popup <code>.leaflet-popup-content-wrapper</code></span>
+              <div class="leaflet-popup-content-wrapper" style="padding: 12px 16px">
+                <div class="popup">
+                  <div class="program-tooltip-header map-poi-header"><strong class="program-tooltip-title">Main Stage</strong></div>
+                  <p class="program-tooltip-description">The big tent by the lake.</p>
+                  <a href="#overlays" class="program-tooltip-translate button-outlined">Show programme</a>
+                </div>
+              </div>
+            </div>
+            <div class="sg-menu">
+              <span class="sg-label">Category filter menu <code>.event-category-filter-options</code>, open under its chip</span>
+              <div class="event-category-filter-container">
+                <button type="button" class="chip-button timetable-day timetable-filter-button active" aria-pressed="true" aria-expanded="true" aria-controls="sg-category-options"><i class="fa-solid fa-filter" aria-hidden="true"></i><span>Categories</span><span class="event-category-filter-count">1</span></button>
+                <div id="sg-category-options" class="event-category-filter-options" role="group" aria-label="Categories" data-sg-toggle>
+                  <button type="button" class="event-category-filter-option button-light" aria-pressed="true"><span class="event-category-filter-name"><i class="fa-solid fa-music" aria-hidden="true"></i><span>Music</span></span><span class="event-category-filter-switch" aria-hidden="true"></span></button>
+                  <button type="button" class="event-category-filter-option button-light" aria-pressed="false"><span class="event-category-filter-name"><i class="fa-solid fa-palette" aria-hidden="true"></i><span>Workshops</span></span><span class="event-category-filter-switch" aria-hidden="true"></span></button>
+                  <button type="button" class="event-category-filter-option button-light" aria-pressed="false"><span class="event-category-filter-name"><i class="fa-solid fa-utensils" aria-hidden="true"></i><span>Food and drink</span></span><span class="event-category-filter-switch" aria-hidden="true"></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Timetable -->
+        <section class="sg-section" id="timetable">
+          <h2>Timetable</h2>
+          <p>Event blocks take their category colour inline, as <code>makeTimelineEvent()</code> in <code>map.js</code> does.</p>
+          <div class="sg-track">
+            <div class="timeline-event-wrap" style="left: 2%; width: 30%">
+              <button type="button" class="timeline-event" style="background-color: #e94f85; border-color: #e94f85; color: #fff"><time>19:30–21:00</time><span class="timeline-event-label"><span>Sunset set: Kalinka</span></span></button>
+            </div>
+            <div class="timeline-event-wrap" style="left: 34%; width: 24%">
+              <button type="button" class="timeline-event is-favorite" style="background-color: #305eaa; border-color: #305eaa; color: #fff"><time>21:15–22:00</time><span class="timeline-event-label"><span>Fire show</span></span><i class="timeline-favorite-indicator fa-solid fa-heart" aria-hidden="true"></i></button>
+            </div>
+            <div class="timeline-event-wrap" style="left: 60%; width: 36%">
+              <button type="button" class="timeline-event is-changed" style="background-color: #24523d; border-color: #24523d; color: #fff"><time>22:00–01:00 +1</time><span class="timeline-event-label"><span>Night market</span></span><i class="timeline-changed-badge fa-solid fa-circle-exclamation" aria-hidden="true"></i></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Feedback -->
+        <section class="sg-section" id="feedback">
+          <h2>Feedback and status</h2>
+          <p>Semantic colours with readable contrast. State is never shown by colour alone.</p>
+          <div class="sg-grid">
+            <p class="hint">Hint: unpublished festivals are only visible to signed-in team members.</p>
+            <p class="error" role="alert" style="padding: 10px 12px; border: 1px solid; border-radius: var(--shape-compact)">Error: the map could not be saved. Try again.</p>
+            <p class="success" style="padding: 10px 12px; border: 1px solid; border-radius: var(--shape-compact)">Success: changes saved.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="../assets/theme.js"></script>
+    <script>
+      {
+        const tokens = [
+          ['primary', 'Primary actions, headings'],
+          ['primary-container', 'Selected, tonal buttons'],
+          ['accent', 'Emphasis, focus ring'],
+          ['accent-container', 'Accent tonal'],
+          ['alert', 'Destructive, errors'],
+          ['alert-container', 'Error surface'],
+          ['success-container', 'Success surface'],
+          ['background', 'Page'],
+          ['surface-low', 'Filled card'],
+          ['surface-container', 'Nested group'],
+          ['surface-high', 'Outlined card, fields'],
+          ['outline', 'Card hairline'],
+          ['outline-strong', 'Field outline'],
+          ['on-surface', 'Text'],
+          ['on-surface-variant', 'Secondary text'],
+        ];
+        const host = document.getElementById('sg-swatches');
+        const render = () => {
+          const style = getComputedStyle(document.documentElement);
+          host.replaceChildren(
+            ...tokens.map(([name, use]) => {
+              const box = document.createElement('div');
+              box.className = 'sg-swatch';
+              const chip = document.createElement('i');
+              chip.style.background = 'var(--color-' + name + ')';
+              const text = document.createElement('span');
+              const title = document.createElement('b');
+              title.textContent = '--color-' + name;
+              text.append(title, use + ' · ' + style.getPropertyValue('--color-' + name).trim());
+              box.append(chip, text);
+              return box;
+            })
+          );
+        };
+        render();
+
+        const form = document.getElementById('sg-theme');
+        const apply = () => {
+          window.BurnigatorTheme?.apply(Object.fromEntries(new FormData(form)));
+          render();
+        };
+        form.addEventListener('input', apply);
+        form.addEventListener('reset', () => setTimeout(apply));
+
+        document.querySelectorAll('[data-sg-toggle]').forEach((group) =>
+          group.addEventListener('click', (e) => {
+            const button = e.target.closest('button[aria-pressed]');
+            if (!button || button.disabled) return;
+            const on = button.getAttribute('aria-pressed') !== 'true';
+            button.setAttribute('aria-pressed', String(on));
+            button.classList.toggle('active', on);
+            const heart = button.querySelector('.filter-favorite-icon');
+            if (heart) heart.className = 'filter-favorite-icon ' + (on ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+          })
+        );
+        document.querySelectorAll('[data-sg-tabs]').forEach((group) =>
+          group.addEventListener('click', (e) => {
+            const tab = e.target.closest('[role="tab"]');
+            if (!tab) return;
+            group.querySelectorAll('[role="tab"]').forEach((other) => {
+              other.setAttribute('aria-selected', String(other === tab));
+              other.classList.toggle('active', other === tab);
+            });
+          })
+        );
+      }
+    </script>
+  </body>
+</html>

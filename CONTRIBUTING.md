@@ -24,7 +24,7 @@ MariaDB is only needed for the event authentication and pinboard features.
 
 - **PHP:** four spaces, one statement per line, `declare(strict_types=1)` at the top of new files.
 - **JavaScript and CSS:** formatted with [Prettier](https://prettier.io/) using the settings in `.prettierrc.json`. Run `npm run format` before you commit.
-- **UI:** follow [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Use the shared tokens and component classes in `assets/design-system.css` instead of one-off styles.
+- **UI:** follow [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Use the shared tokens and component classes in `assets/design-system.css` instead of one-off styles, and check them in the style guide at `docs/styleguide.html`.
 - **Texts:** add both languages in `assets/i18n.js` (German and English, separated by `|`).
 
 ## Version bump (required, automated)

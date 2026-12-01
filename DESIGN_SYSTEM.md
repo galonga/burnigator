@@ -2,6 +2,8 @@
 
 A compact, Material-inspired visual system for the visitor map, WWW timetable, and admin tools. Tokens and shared component rules live in [assets/design-system.css](assets/design-system.css); use these named controls and surface rules as the default when adding UI.
 
+The style guide at [docs/styleguide.html](docs/styleguide.html) shows every shared component and its states with the real stylesheets, and has a palette picker for trying the theme colours. Open it at `/docs/styleguide.html` while `php -S 127.0.0.1:8080` runs, or straight from disk. When you add or change a component, update its specimen there too.
+
 ## Foundations
 
 - **Typeface:** `Roboto`, then `Noto Sans`, `Segoe UI`, `system-ui`, sans-serif. This uses Android's familiar Roboto where available and avoids a remote font dependency.
