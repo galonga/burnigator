@@ -6,6 +6,10 @@ Versions use CalVer in the form `YEAR.MONTH.BUILD`, for example `2026.11.1359`. 
 
 ## [Unreleased]
 
+### Changed
+
+- **Cards follow Material 3:** cards now use one of three types (filled, outlined, elevated) instead of a border, a shadow and a coloured edge all at once. Filled and outlined cards keep a 0.5px hairline edge so they stand out from the page. Configuration and dashboard sections are flat filled cards with a plain title, place rows and POI and program editors are outlined, and popups keep their shadow. The pink and blue accent stripes are gone: a selected POI is shown by a blue fill, and dashboard status boxes are tinted green or red with an icon. Hovering a card row tints it instead of lifting it, and the card corner radius is now 12px.
+
 ## [2026.11.1390] - 2026-11-25
 
 ### Security

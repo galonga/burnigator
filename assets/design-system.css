@@ -55,7 +55,9 @@
   --type-small: 0.75rem;
   --type-caption: 0.75rem;
   --button-radius: 999px;
-  --shape-card: 16px;
+  --shape-card: 12px;
+  /* Hairline edge shared by filled and outlined cards. */
+  --card-border: 0.5px solid var(--color-outline);
   --shape-control: 12px;
   --shape-compact: 8px;
   --shape-dialog: 20px;
@@ -72,6 +74,9 @@
   --motion-standard: 160ms cubic-bezier(0.2, 0, 0, 1);
   --motion-press: 90ms ease-out;
   --state-disabled-opacity: 0.5;
+  /* Material state layers: on-surface tint over a surface on hover and press. */
+  --state-hover: 8%;
+  --state-pressed: 12%;
   --color-focus-ring: 0 0 0 3px #e94f8555;
   --elevation-1: 0 1px 3px #26364d14, 0 1px 2px #26364d0d;
   --elevation-2: 0 3px 8px #26364d1a, 0 1px 3px #26364d12;
@@ -559,11 +564,10 @@ input[type='search'] {
 .snapshot-tools,
 .branding-tools {
   border-radius: var(--shape-card);
-  box-shadow: var(--elevation-1);
+  box-shadow: none;
 }
 .panel {
-  border: 1px solid var(--color-outline);
-  border-top: 4px solid var(--color-accent);
+  border: 0;
   border-radius: var(--shape-card);
   background: var(--color-surface-low);
   box-shadow: var(--elevation-1);
@@ -587,25 +591,19 @@ input[type='search'] {
   box-shadow: var(--elevation-1);
 }
 .place-list-entry {
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-2);
   padding: 4px;
-  border: 1px solid var(--color-outline);
+  border: var(--card-border);
   border-radius: var(--shape-card);
   background: var(--color-surface-high);
-  box-shadow: var(--elevation-1);
+  box-shadow: none;
   transition:
     border-color var(--motion-standard),
-    box-shadow var(--motion-standard),
-    transform var(--motion-standard);
-}
-.place-list-entry:hover {
-  border-color: var(--color-outline-hover);
-  box-shadow: var(--elevation-2);
-  transform: translateY(-1px);
+    box-shadow var(--motion-standard);
 }
 .place-list-entry:focus-within {
   border-color: var(--color-primary);
-  box-shadow: var(--color-focus-ring), var(--elevation-1);
+  box-shadow: var(--color-focus-ring);
 }
 .place-list-entry .place-item.button-light {
   display: flex;
@@ -622,7 +620,7 @@ input[type='search'] {
   transform: none;
 }
 .place-list-entry .place-item.button-light:hover {
-  background: var(--color-surface-low);
+  background: color-mix(in srgb, var(--color-on-surface) var(--state-hover), transparent);
   color: var(--color-on-surface);
   box-shadow: none;
   transform: none;
@@ -659,11 +657,10 @@ input[type='search'] {
 }
 .poi-card {
   margin: 10px 0 14px;
-  border: 1px solid var(--color-outline);
-  border-left: 3px solid var(--color-accent);
+  border: var(--card-border);
   border-radius: var(--shape-card);
   background: var(--color-surface-high);
-  box-shadow: var(--elevation-1);
+  box-shadow: none;
   transition:
     border-color var(--motion-standard),
     box-shadow var(--motion-standard);
@@ -704,8 +701,8 @@ input[type='search'] {
   transform: rotate(180deg);
 }
 .poi-card > summary.poi-summary:hover {
-  background: var(--color-surface-low);
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-on-surface) var(--state-hover), transparent);
+  color: var(--color-on-surface);
 }
 .poi-card > summary.poi-summary:focus-visible {
   outline: none;
@@ -715,13 +712,11 @@ input[type='search'] {
 }
 .poi-card.poi-selected {
   border-color: var(--color-primary);
-  border-left-color: var(--color-accent);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--color-primary) 16%, transparent),
-    var(--elevation-2);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 .poi-card.poi-selected > summary {
-  background: var(--color-primary-container-soft);
+  background: var(--color-primary-container);
+  color: var(--color-primary-strong);
 }
 .program-day-entries {
   gap: var(--space-2);
@@ -830,8 +825,7 @@ input[type='search'] {
 .program-editor {
   margin-top: 10px;
   padding: 12px;
-  border: 1px solid var(--color-outline);
-  border-top: 3px solid var(--color-accent);
+  border: 0;
   border-radius: var(--shape-card);
   background: var(--color-surface-container);
   box-shadow: none;
@@ -871,7 +865,6 @@ input[type='search'] {
   margin: 0 0 10px;
   padding: 10px 12px;
   border: 0;
-  border-left: 4px solid var(--color-accent);
   border-radius: var(--shape-compact);
   background: var(--color-primary-container-soft);
   color: var(--color-primary);
@@ -884,11 +877,10 @@ input[type='search'] {
   display: grid;
   gap: var(--space-2);
   padding: 12px;
-  border: 1px solid var(--color-outline);
-  border-left: 4px solid var(--color-accent);
+  border: var(--card-border);
   border-radius: var(--shape-control);
   background: var(--color-surface-high);
-  box-shadow: var(--elevation-1);
+  box-shadow: none;
 }
 .event-category-picker,
 .icon-picker {
@@ -987,7 +979,7 @@ input[type='search'] {
 }
 .program-event-popup {
   padding: 16px;
-  border: 1px solid var(--color-outline);
+  border: 0;
   border-radius: var(--shape-card);
   background: var(--color-surface-high);
   box-shadow: var(--elevation-3);
@@ -1146,7 +1138,7 @@ input[type='search'] {
 }
 
 .leaflet-popup-content-wrapper {
-  border: 1px solid var(--color-outline);
+  border: 0;
   border-radius: var(--shape-card);
   background: var(--color-surface-high);
   box-shadow: var(--elevation-3);
@@ -1204,10 +1196,10 @@ input[type='search'] {
 
 /* Supporting surfaces and density */
 .legend-row {
-  border-color: var(--color-outline);
+  border: var(--card-border);
   border-radius: var(--shape-card);
   background: var(--color-surface-high);
-  box-shadow: var(--elevation-1);
+  box-shadow: none;
 }
 .history-entry {
   padding: 10px 12px;
@@ -1298,7 +1290,7 @@ input[type='search'] {
   gap: var(--space-2);
   width: min(430px, calc(100vw - 32px));
   padding: 10px;
-  border: 1px solid var(--color-outline);
+  border: 0;
   border-radius: var(--shape-card);
   background: var(--color-surface-high);
   box-shadow: var(--elevation-2);
@@ -1577,20 +1569,20 @@ input[type='search'] {
 .config-card {
   display: grid;
   gap: var(--space-2);
-  margin: 0 0 18px;
-  padding: 18px;
-  border: 1px solid var(--color-outline);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  border: var(--card-border);
   border-radius: var(--shape-card);
-  background: var(--color-surface-high);
-  box-shadow: var(--elevation-1);
+  background: var(--color-surface-low);
+  box-shadow: none;
 }
 .config-card > h2 {
-  margin: 0 0 2px;
-  padding: 0 0 10px;
-  border-bottom: 1px solid var(--color-outline);
-  color: var(--color-primary);
-  font-size: var(--type-title);
-  font-weight: 700;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-on-surface);
+  font-size: var(--type-title-small);
+  font-weight: 500;
   letter-spacing: 0;
 }
 .config-card > .hint {
@@ -1612,8 +1604,8 @@ input[type='search'] {
 .config-card .theme-settings {
   margin: 2px 0 6px;
   padding: 14px;
-  border-color: var(--color-outline);
-  background: var(--color-surface-low);
+  border: 0;
+  background: var(--color-surface-container);
   box-shadow: none;
 }
 .config-card .data-tools {
@@ -1624,19 +1616,15 @@ input[type='search'] {
   gap: var(--space-2);
   margin: 2px 0;
   padding: 14px;
-  border: 1px solid var(--color-outline);
-  border-left: 4px solid var(--color-primary);
-  border-radius: var(--shape-card);
-  background: var(--color-surface-low);
-}
-.account-settings-group + .account-settings-group {
-  border-left-color: var(--color-accent);
+  border: 0;
+  border-radius: var(--shape-compact);
+  background: var(--color-surface-container);
 }
 .account-settings-group h3 {
   margin: 0 0 2px;
-  color: var(--color-primary);
-  font-size: var(--type-title-small);
-  font-weight: 700;
+  color: var(--color-on-surface);
+  font-size: var(--type-body);
+  font-weight: 500;
 }
 .account-settings-group label {
   margin: 2px 0;
@@ -1677,10 +1665,10 @@ input[type='search'] {
   gap: var(--space-2);
   margin: 18px 0;
   padding: 14px;
-  border: 1px solid var(--color-outline);
-  border-radius: var(--shape-card);
-  background: var(--color-surface-high);
-  box-shadow: var(--elevation-1);
+  border: 0;
+  border-radius: var(--shape-compact);
+  background: var(--color-surface-container);
+  box-shadow: none;
 }
 .theme-settings h3 {
   margin: 0;
@@ -1793,7 +1781,7 @@ select {
   padding: var(--space-4);
 }
 .config-card > h2 {
-  padding-bottom: var(--space-2);
+  padding-bottom: 0;
 }
 .theme-settings,
 .account-settings-group,
@@ -1816,8 +1804,6 @@ select {
 }
 .panel,
 .config-card,
-.theme-settings,
-.account-settings-group,
 .independent-timeline-card,
 .poi-card,
 .program-event-card,
@@ -1954,10 +1940,10 @@ select {
 .pinboard-post {
   margin: var(--space-3) 0;
   padding: var(--space-4);
-  border: 1px solid var(--color-divider);
+  border: var(--card-border);
   border-radius: var(--shape-card);
   background: var(--color-surface-high);
-  box-shadow: var(--elevation-1);
+  box-shadow: none;
 }
 .pinboard-post > header {
   display: flex;
@@ -2204,7 +2190,6 @@ select {
 .program-day-summary {
   margin: 0 0 var(--space-2);
   padding: 10px 12px;
-  border-left: 4px solid var(--color-accent);
   border-radius: var(--shape-compact);
   background: var(--color-primary-container-soft);
   color: var(--color-primary);
@@ -2335,10 +2320,9 @@ select {
   justify-items: start;
   margin: 0 0 var(--space-3);
   padding: var(--space-3);
-  border: 1px solid var(--color-outline);
-  border-left: 4px solid var(--color-accent);
+  border: 0;
   border-radius: var(--shape-card);
-  background: var(--color-surface-low);
+  background: var(--color-accent-subtle);
 }
 .pinboard-database-notice .hint {
   margin: 0;
@@ -2376,11 +2360,11 @@ select {
 }
 .dashboard-card > h3 {
   margin: 0 0 2px;
-  padding: 0 0 10px;
-  border-bottom: 1px solid var(--color-outline);
-  color: var(--color-primary);
-  font-size: var(--type-title);
-  font-weight: 700;
+  padding: 0;
+  border: 0;
+  color: var(--color-on-surface);
+  font-size: var(--type-title-small);
+  font-weight: 500;
 }
 .dashboard-card h4 {
   margin: var(--space-2) 0 0;
@@ -2392,9 +2376,9 @@ select {
 .dashboard-card > p {
   margin: 0;
 }
-/* Action buttons sit at the bottom edge so equal-height cards line up. */
+/* Action buttons sit at the bottom-right edge so equal-height cards line up. */
 .dashboard-card > .button {
-  align-self: flex-start;
+  align-self: flex-end;
   margin-top: auto;
 }
 .dashboard-card .stats-totals {
@@ -2404,35 +2388,45 @@ select {
 }
 .dashboard-card .stats-total {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-outline);
-  border-radius: var(--shape-control);
-  background: var(--color-surface-low);
+  border: 0;
+  border-radius: var(--shape-compact);
+  background: var(--color-surface-container);
 }
 .dashboard-card .stats-total strong {
-  color: var(--color-primary);
-  font-size: var(--type-title);
-  line-height: 1.2;
+  color: var(--color-on-surface);
+  font-size: var(--type-headline);
+  font-weight: 500;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 .dashboard-card .stats-total span {
   color: var(--color-on-surface-variant);
   font-size: var(--type-small);
 }
 .dashboard-card .stats-bars {
-  border-radius: var(--shape-control);
-  background: var(--color-surface-low);
+  border-radius: var(--shape-compact);
+  background: var(--color-surface-container);
 }
 .dashboard-card .database-status {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border-left: 4px solid var(--color-outline);
+  border: 0;
   border-radius: var(--shape-compact);
-  background: var(--color-surface-low);
+  background: var(--color-surface-container);
   overflow-wrap: anywhere;
 }
+.dashboard-card .database-status > i {
+  flex: none;
+}
 .dashboard-card .database-status.is-ok {
-  border-left-color: var(--color-success);
+  background: var(--color-success-container);
+  color: var(--color-success);
 }
 .dashboard-card .database-status.is-error {
-  border-left-color: var(--color-alert);
+  background: var(--color-alert-container);
+  color: var(--color-on-alert-container);
 }
 .dashboard-event-name {
   margin: 0;

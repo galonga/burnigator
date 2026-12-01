@@ -614,15 +614,20 @@ small {
 .program-events li {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: var(--space-2);
-  padding: 7px;
-  border-radius: var(--shape-compact);
-  background: var(--color-surface-timetable);
-  border-left: 3px solid var(--color-accent);
+  align-items: center;
+  gap: var(--space-3);
+  padding: 6px;
+  border: var(--card-border);
+  border-radius: var(--shape-control);
+  background: var(--color-surface-high);
 }
 .program-events time {
-  font-weight: 700;
-  color: var(--color-primary);
+  padding: 4px 8px;
+  border-radius: var(--shape-compact);
+  background: var(--color-accent-container);
+  color: var(--color-on-accent-container);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .program-events span {
@@ -2091,7 +2096,6 @@ small {
   margin: 0 0 10px;
   padding: 5px;
   border: 1px solid var(--color-divider);
-  border-left: 3px solid var(--color-accent);
   border-radius: var(--shape-compact);
   background: var(--color-surface-high);
   transition:
@@ -2248,10 +2252,9 @@ small {
 .snapshot-tools {
   margin: 14px 0 18px;
   padding: 13px;
-  border: 1px solid var(--color-divider);
-  border-left: 4px solid var(--color-accent);
+  border: 0;
   border-radius: var(--shape-compact);
-  background: var(--color-surface-timetable);
+  background: var(--color-surface-container);
 }
 .snapshot-tools h2 {
   margin-bottom: 6px !important;
@@ -2781,10 +2784,9 @@ small {
   gap: var(--space-2);
   margin: 12px 0;
   padding: 12px;
-  border: 1px solid var(--color-divider);
-  border-left: 4px solid var(--color-accent);
+  border: 0;
   border-radius: var(--shape-compact);
-  background: var(--color-surface-timetable);
+  background: var(--color-surface-container);
 }
 .independent-timeline-heading {
   display: flex;
