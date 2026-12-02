@@ -46,7 +46,13 @@
       list.forEach(([value, label]) => host.append(tile(value, label)));
       return host;
     };
-    const pill = (ok, text) => el('p', 'database-status ' + (ok ? 'is-ok' : 'is-error'), text);
+    const pill = (ok, text) => {
+      const status = el('p', 'database-status ' + (ok ? 'is-ok' : 'is-error'));
+      const icon = el('i', 'fa-solid ' + (ok ? 'fa-circle-check' : 'fa-triangle-exclamation'));
+      icon.setAttribute('aria-hidden', 'true');
+      status.append(icon, el('span', '', text));
+      return status;
+    };
     const link = (labelKey, onClick) => {
       const button = el('button', 'button button-secondary', t(labelKey));
       button.type = 'button';

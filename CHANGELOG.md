@@ -6,6 +6,15 @@ Versions use CalVer in the form `YEAR.MONTH.BUILD`, for example `2026.11.1359`. 
 
 ## [Unreleased]
 
+### Added
+
+- **Style guide for developers:** `docs/styleguide.html` shows every shared component (buttons, chips, fields, switches, cards, admin editors, popups, timetable blocks, status messages) and its states with the real stylesheets, plus a palette picker for trying theme colours. It is not part of the release zip.
+
+### Changed
+
+- **Cards follow Material 3:** cards now use one of three types (filled, outlined, elevated) instead of a border, a shadow and a coloured edge all at once. Filled and outlined cards keep a 0.5px hairline edge so they stand out from the page. Configuration and dashboard sections are flat filled cards with a plain title, place rows and POI and program editors are outlined, and popups keep their shadow. The pink and blue accent stripes are gone: a selected POI is shown by a blue fill, and dashboard status boxes are tinted green or red with an icon. Hovering a card row tints it instead of lifting it, and the card corner radius is now 12px.
+- **Compact timetable toolbar:** the timetable now starts with two short lines. The first holds a **Now** chip and one **Filters** chip. Now opens what is on now and next; its dot pulses while an event is running, and it is hidden when nothing is left today. Filters opens one menu with the Favorites only switch and the category switches, and its badge counts every active filter. The day tabs follow on the second line and use short names on phones (Mon, Tue …). The "WWW (Verpassungsschutz)" headline and the "Filters" and "Select a day" headings are gone, and the top bar tab is now called **Timetable** (**Programm** in German) instead of **WWW**.
+
 ## [2026.11.1390] - 2026-11-25
 
 ### Security

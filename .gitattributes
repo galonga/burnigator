@@ -10,3 +10,4 @@
 /.prettierignore export-ignore
 /package.json export-ignore
 /package-lock.json export-ignore
+/docs/styleguide.html export-ignore
