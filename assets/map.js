@@ -741,29 +741,67 @@
     document.querySelectorAll('#timetable-content .timeline-event').forEach(applyClash);
     renderClashSummary();
   }
+  // "Now" chip at the start of the timetable toolbar. It opens a menu with what is on and what is next.
   function renderNowNext() {
-    const dayHost = document.getElementById('timetable-days');
-    if (!dayHost) return;
+    const filterRow = document.getElementById('timetable-filters');
+    if (!filterRow) return;
     if (!liveTimetableOn()) {
-      document.getElementById('now-next')?.remove();
+      document.getElementById('now-next-container')?.remove();
       return;
     }
-    let strip = document.getElementById('now-next');
-    if (!strip) {
-      strip = document.createElement('section');
-      strip.id = 'now-next';
-      strip.className = 'now-next';
-      strip.hidden = true;
-      // First child section of the timetable view that follows its heading, i.e. above the filters.
-      const view = document.getElementById('timetable-view');
-      const anchor = view?.querySelector('.timetable-filter-section, .timetable-day-section');
-      if (anchor && anchor.parentNode === view) view.insertBefore(strip, anchor);
-      else (view || dayHost.parentNode).appendChild(strip);
+    let container = document.getElementById('now-next-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'now-next-container';
+      container.className = 'now-next-container';
+      container.hidden = true;
+      const toggle = document.createElement('button');
+      toggle.id = 'now-next-toggle';
+      toggle.type = 'button';
+      toggle.className = 'chip-button timetable-filter-button now-next-toggle';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-controls', 'now-next');
+      const dot = document.createElement('span');
+      dot.className = 'now-next-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.className = 'chip-label';
+      label.dataset.i18n = 'nowNextToggle';
+      label.textContent = window.AppI18n.t('nowNextToggle');
+      const count = document.createElement('span');
+      count.className = 'event-category-filter-count now-next-count';
+      toggle.append(dot, label, count);
+      const menu = document.createElement('section');
+      menu.id = 'now-next';
+      menu.className = 'now-next-menu';
+      menu.hidden = true;
+      const close = () => {
+        menu.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+      };
+      toggle.onclick = () => {
+        const open = menu.hidden;
+        menu.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+      };
+      container.append(toggle, menu);
+      filterRow.prepend(container);
+      document.addEventListener('click', (event) => {
+        if (!container.contains(event.target)) close();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !menu.hidden) {
+          close();
+          toggle.focus();
+        }
+      });
       window.addEventListener('image-map-language-change', () => {
-        strip.dataset.signature = '';
+        menu.dataset.signature = '';
         renderNowNext();
       });
     }
+    const toggle = document.getElementById('now-next-toggle'),
+      menu = document.getElementById('now-next');
     const today = festivalDay(),
       entries = [];
     [...(data.pois || []).filter((p) => p.hasProgram), ...(data.timelines || []).slice(0, 3)].forEach(
@@ -775,53 +813,74 @@
     const clock = new Date(),
       { now, next } = currentAndUpcoming(entries, clock.getHours() * 60 + clock.getMinutes());
     const favoriteOf = (entry) => eventIsFavorite(entry.ownerId, entry.item.day, entry.item.event);
-    const signature = [...now, ...next]
-      .map((entry) => eventFavoriteKey(entry.ownerId, entry.item.day, entry.item.event) + favoriteOf(entry))
+    const signature = [...now, '/', ...next]
+      .map((entry) =>
+        entry === '/'
+          ? entry
+          : eventFavoriteKey(entry.ownerId, entry.item.day, entry.item.event) + favoriteOf(entry)
+      )
       .join('|');
-    strip.hidden = !entries.length;
-    if (!entries.length || strip.dataset.signature === signature) return;
-    strip.dataset.signature = signature;
-    strip.setAttribute('aria-label', window.AppI18n.t('nowNextLabel'));
+    // Nothing left today: the chip goes away instead of announcing an empty list.
+    container.hidden = !now.length && !next.length;
+    if (container.hidden) {
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    if (menu.dataset.signature === signature) return;
+    menu.dataset.signature = signature;
+    toggle.classList.toggle('is-live', now.length > 0);
+    toggle.querySelector('.now-next-count').textContent = now.length ? String(now.length) : '';
+    toggle.setAttribute(
+      'aria-label',
+      window.AppI18n.t('nowNextLabel') + (now.length ? ' (' + now.length + ')' : '')
+    );
+    menu.setAttribute('aria-label', window.AppI18n.t('nowNextLabel'));
     const group = (headingKey, list, emptyKey) => {
       const wrap = document.createElement('div');
       wrap.className = 'now-next-group';
-      const heading = document.createElement('strong');
+      const heading = document.createElement('h4');
       heading.textContent = window.AppI18n.t(headingKey);
-      const chips = document.createElement('div');
-      chips.className = 'now-next-chips';
+      wrap.appendChild(heading);
       if (!list.length) {
-        const empty = document.createElement('span');
+        const empty = document.createElement('p');
         empty.className = 'hint';
         empty.textContent = window.AppI18n.t(emptyKey);
-        chips.appendChild(empty);
+        wrap.appendChild(empty);
       }
       list.forEach((entry) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'now-next-chip chip-button';
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'now-next-item';
         const time = document.createElement('time');
         time.textContent = eventTimeLabel(entry.item.event, entry.item);
+        const text = document.createElement('span');
+        text.className = 'now-next-text';
         const title = document.createElement('span');
+        title.className = 'now-next-title';
         title.textContent = entry.item.event.text;
         const place = document.createElement('small');
         place.textContent = entry.ownerName;
-        chip.append(time, title, place);
+        text.append(title, place);
+        item.append(time, text);
         if (favoriteOf(entry)) {
           const heart = document.createElement('i');
           heart.className = 'fa-solid fa-heart';
           heart.setAttribute('aria-hidden', 'true');
-          chip.appendChild(heart);
+          item.appendChild(heart);
         }
-        chip.addEventListener('click', () => openFromNowNext(entry));
-        chips.appendChild(chip);
+        item.addEventListener('click', () => {
+          menu.hidden = true;
+          toggle.setAttribute('aria-expanded', 'false');
+          openFromNowNext(entry);
+        });
+        wrap.appendChild(item);
       });
-      wrap.append(heading, chips);
       return wrap;
     };
-    strip.replaceChildren(
-      group('nowNextNow', now, 'nowNextNothingNow'),
-      group('nowNextNext', next, 'nowNextNothingNext')
-    );
+    const groups = [group('nowNextNow', now, 'nowNextNothingNow')];
+    if (next.length) groups.push(group('nowNextNext', next));
+    menu.replaceChildren(...groups);
   }
   function openFromNowNext(entry) {
     const { event, day } = entry.item;
@@ -849,8 +908,8 @@
       previousScrollLeft = host.querySelector('.timetable-scroll')?.scrollLeft || 0;
     host.replaceChildren();
     const dayHadFocus = dayHost.contains(document.activeElement);
+    const dayScrollLeft = dayHost.scrollLeft;
     dayHost.replaceChildren();
-    renderNowNext();
     let filterRow = document.getElementById('timetable-filters');
     if (!filterRow) {
       filterRow = document.createElement('div');
@@ -858,35 +917,6 @@
       filterRow.className = 'timetable-filter-row';
       dayHost.parentNode.insertBefore(filterRow, dayHost);
     }
-    let favoriteFilter = document.getElementById('favorite-filter');
-    if (!favoriteFilter) {
-      favoriteFilter = document.createElement('button');
-      favoriteFilter.id = 'favorite-filter';
-      favoriteFilter.type = 'button';
-      favoriteFilter.className = 'chip-button timetable-day timetable-filter-button favorite-filter';
-      favoriteFilter.setAttribute('aria-pressed', 'false');
-      const heart = document.createElement('i');
-      heart.className = 'filter-favorite-icon';
-      heart.setAttribute('aria-hidden', 'true');
-      const label = document.createElement('span');
-      label.dataset.i18n = 'favoriteFilter';
-      label.textContent = window.AppI18n.t('favoriteFilter');
-      favoriteFilter.append(heart, label);
-      favoriteFilter.onclick = () => {
-        hideEventTooltip();
-        favoriteOnly = !favoriteOnly;
-        try {
-          localStorage.setItem(favoriteFilterKey, String(favoriteOnly));
-        } catch (_) {}
-        window.trackAppEvent?.('Visitor', 'favorite_filter', favoriteOnly ? 'enabled' : 'disabled');
-        renderTimetable();
-      };
-      filterRow.appendChild(favoriteFilter);
-    }
-    favoriteFilter.setAttribute('aria-pressed', String(favoriteOnly));
-    favoriteFilter.classList.toggle('active', favoriteOnly);
-    favoriteFilter.querySelector('.filter-favorite-icon').className =
-      'filter-favorite-icon ' + (favoriteOnly ? 'fa-solid' : 'fa-regular') + ' fa-heart';
     let categoryFilter = document.getElementById('event-category-filter'),
       categoryPanel;
     if (!categoryFilter) {
@@ -904,8 +934,9 @@
       icon.className = 'fa-solid fa-filter';
       icon.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span');
-      label.dataset.i18n = 'filterEventCategories';
-      label.textContent = window.AppI18n.t('filterEventCategories');
+      label.className = 'chip-label';
+      label.dataset.i18n = 'timetableFilters';
+      label.textContent = window.AppI18n.t('timetableFilters');
       const count = document.createElement('span');
       count.className = 'event-category-filter-count';
       categoryFilter.append(icon, label, count);
@@ -913,28 +944,52 @@
       categoryPanel.id = 'event-category-filter-options';
       categoryPanel.className = 'event-category-filter-options';
       categoryPanel.setAttribute('role', 'group');
-      categoryPanel.setAttribute('aria-label', window.AppI18n.t('filterEventCategories'));
-      categoryPanel.dataset.i18nAria = 'filterEventCategories';
+      categoryPanel.setAttribute('aria-label', window.AppI18n.t('timetableFilters'));
+      categoryPanel.dataset.i18nAria = 'timetableFilters';
       categoryPanel.hidden = true;
-      eventCategories.forEach(([key, iconName]) => {
+      // One switch row: icon and label on the left, the switch on the right.
+      const switchOption = (iconClass, i18nKey) => {
         const option = document.createElement('button');
         option.type = 'button';
         option.className = 'event-category-filter-option button-light';
         option.setAttribute('aria-pressed', 'false');
-        option.dataset.category = key;
         const name = document.createElement('span');
         name.className = 'event-category-filter-name';
         const glyph = document.createElement('i');
-        glyph.className = 'fa-solid ' + iconName;
+        glyph.className = iconClass;
         glyph.setAttribute('aria-hidden', 'true');
         const label = document.createElement('span');
-        label.dataset.i18n = 'eventCategory' + key[0].toUpperCase() + key.slice(1);
-        label.textContent = window.AppI18n.t(label.dataset.i18n);
+        label.dataset.i18n = i18nKey;
+        label.textContent = window.AppI18n.t(i18nKey);
         name.append(glyph, label);
         const toggle = document.createElement('span');
         toggle.className = 'event-category-filter-switch';
         toggle.setAttribute('aria-hidden', 'true');
         option.append(name, toggle);
+        return option;
+      };
+      const favoriteOption = switchOption('fa-solid fa-heart', 'favoriteFilter');
+      favoriteOption.id = 'favorite-filter-option';
+      favoriteOption.onclick = () => {
+        hideEventTooltip();
+        favoriteOnly = !favoriteOnly;
+        try {
+          localStorage.setItem(favoriteFilterKey, String(favoriteOnly));
+        } catch (_) {}
+        window.trackAppEvent?.('Visitor', 'favorite_filter', favoriteOnly ? 'enabled' : 'disabled');
+        renderTimetable();
+      };
+      const categoryHeading = document.createElement('h4');
+      categoryHeading.className = 'event-category-filter-heading';
+      categoryHeading.dataset.i18n = 'timetableFilterCategories';
+      categoryHeading.textContent = window.AppI18n.t('timetableFilterCategories');
+      categoryPanel.append(favoriteOption, categoryHeading);
+      eventCategories.forEach(([key, iconName]) => {
+        const option = switchOption(
+          'fa-solid ' + iconName,
+          'eventCategory' + key[0].toUpperCase() + key.slice(1)
+        );
+        option.dataset.category = key;
         option.onclick = () => {
           hideEventTooltip();
           if (selectedEventCategories.has(key)) selectedEventCategories.delete(key);
@@ -999,23 +1054,29 @@
     } else {
       categoryPanel = document.getElementById('event-category-filter-options');
     }
-    categoryFilter.setAttribute('aria-pressed', String(selectedEventCategories.size > 0));
-    categoryFilter.classList.toggle('active', selectedEventCategories.size > 0);
-    categoryFilter.querySelector('.event-category-filter-count').textContent = selectedEventCategories.size
-      ? String(selectedEventCategories.size)
+    // The Filter chip counts every active filter: Favorites only plus each chosen category.
+    const activeFilters = selectedEventCategories.size + (favoriteOnly ? 1 : 0);
+    categoryFilter.setAttribute('aria-pressed', String(activeFilters > 0));
+    categoryFilter.classList.toggle('active', activeFilters > 0);
+    categoryFilter.querySelector('.event-category-filter-count').textContent = activeFilters
+      ? String(activeFilters)
       : '';
-    categoryPanel.querySelectorAll('.event-category-filter-option').forEach((option) => {
+    const favoriteOption = document.getElementById('favorite-filter-option');
+    favoriteOption.setAttribute('aria-pressed', String(favoriteOnly));
+    favoriteOption.classList.toggle('active', favoriteOnly);
+    categoryPanel.querySelectorAll('.event-category-filter-option[data-category]').forEach((option) => {
       const active = selectedEventCategories.has(option.dataset.category);
       option.setAttribute('aria-pressed', String(active));
       option.classList.toggle('active', active);
     });
+    renderNowNext();
     const entries = (data.pois || []).filter((p) => p.hasProgram);
     const independentTimelines = (data.timelines || []).slice(0, 3);
     const hasEvents = (day) =>
       entries.some((p) => timelineItems(p.id, p.program, day).length) ||
       independentTimelines.some((t) => timelineItems(t.id, t.program, day).length);
     const visibleDays = dayKeys.filter(hasEvents);
-    document.querySelector('.timetable-day-section').hidden = !visibleDays.length;
+    dayHost.hidden = !visibleDays.length;
     const today = festivalDay();
     if (!daySelectionTouched && visibleDays.includes(today)) selectedDay = today;
     else if (!visibleDays.includes(selectedDay)) selectedDay = visibleDays[0] || today;
@@ -1023,7 +1084,17 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'chip-button timetable-day' + (day === selectedDay ? ' active' : '');
-      button.textContent = window.AppI18n.t('day' + day[0].toUpperCase() + day.slice(1));
+      // Full day name on wide screens, short one on phones so the toolbar fits on one line.
+      const dayKey = 'day' + day[0].toUpperCase() + day.slice(1);
+      const longName = document.createElement('span');
+      longName.className = 'day-name-long';
+      longName.textContent = window.AppI18n.t(dayKey);
+      const shortName = document.createElement('span');
+      shortName.className = 'day-name-short';
+      shortName.setAttribute('aria-hidden', 'true');
+      shortName.textContent = window.AppI18n.t(dayKey + 'Short');
+      button.append(longName, shortName);
+      button.setAttribute('aria-label', longName.textContent);
       button.setAttribute('role', 'tab');
       button.setAttribute('aria-selected', String(day === selectedDay));
       button.onclick = () => {
@@ -1035,6 +1106,16 @@
       dayHost.appendChild(button);
       if (dayHadFocus && day === selectedDay) button.focus({ preventScroll: true });
     });
+    // Keep the scroll position of the day tabs, but bring the selected day into view.
+    dayHost.scrollLeft = dayScrollLeft;
+    const selectedTab = dayHost.querySelector('.timetable-day.active');
+    if (selectedTab) {
+      const left = selectedTab.offsetLeft,
+        right = left + selectedTab.offsetWidth;
+      if (left < dayHost.scrollLeft) dayHost.scrollLeft = left;
+      else if (right > dayHost.scrollLeft + dayHost.clientWidth)
+        dayHost.scrollLeft = right - dayHost.clientWidth;
+    }
     const exportButton = document.getElementById('export-day-jpg');
     exportButton.hidden = !visibleDays.length;
     if (!visibleDays.length) {

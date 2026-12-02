@@ -102,7 +102,7 @@ echo appInitialThemeScript(is_array($publicMap) ? $publicMap : null);
       </div>
     </div>
     <nav class="visitor-nav">
-      <div class="visitor-tabs" role="tablist"><span id="custom-topbar-button"></span><button id="timetable-tab" class="visitor-tab chip-button active" type="button" role="tab" aria-selected="true" data-i18n="timetableTab">WWW</button><button id="map-tab" class="visitor-tab chip-button" type="button" role="tab" aria-selected="false" data-i18n="mapTab">Karte</button><button id="refresh-data" class="visitor-tab chip-button refresh-button" type="button" data-i18n-aria="refreshData" data-i18n-title="refreshData" aria-label="Aktualisieren" title="Aktualisieren"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span data-i18n="refreshData">Aktualisieren</span></button>
+      <div class="visitor-tabs" role="tablist"><span id="custom-topbar-button"></span><button id="timetable-tab" class="visitor-tab chip-button active" type="button" role="tab" aria-selected="true" data-i18n="timetableTab">Programm</button><button id="map-tab" class="visitor-tab chip-button" type="button" role="tab" aria-selected="false" data-i18n="mapTab">Karte</button><button id="refresh-data" class="visitor-tab chip-button refresh-button" type="button" data-i18n-aria="refreshData" data-i18n-title="refreshData" aria-label="Aktualisieren" title="Aktualisieren"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span data-i18n="refreshData">Aktualisieren</span></button>
       </div>
     </nav><iframe id="soundcloud-widget" class="soundcloud-widget" title="SoundCloud festival playlist" aria-hidden="true" tabindex="-1" allow="autoplay" scrolling="no" frameborder="no" src="about:blank"></iframe>
   </header>
@@ -124,18 +124,13 @@ echo appInitialThemeScript(is_array($publicMap) ? $publicMap : null);
         </section><button id="map-export-jpg" class="button button-secondary subtle export-jpg-button" type="button" data-i18n="exportMapJpg">JPG: Karte + POI-Index</button>
       </aside>
     </section>
-    <section id="timetable-view" class="timetable-view" role="tabpanel">
-      <h2 data-i18n="timetable">Timetable</h2>
-      <section class="timetable-filter-section">
-        <h3 class="timetable-section-label" data-i18n="timetableFilters">Filter</h3>
-        <div id="timetable-filters" class="timetable-filter-row">
+    <section id="timetable-view" class="timetable-view" role="tabpanel" aria-labelledby="timetable-tab">
+      <div class="timetable-toolbar">
+        <div id="timetable-filters" class="timetable-filter-row" role="group" aria-label="Filter" data-i18n-aria="timetableFilters">
         </div>
-      </section>
-      <section class="timetable-day-section">
-        <h3 class="timetable-section-label" data-i18n="timetableDayHeading">Tag auswählen</h3>
         <div id="timetable-days" class="timetable-days" role="tablist" aria-label="Tag auswählen" data-i18n-aria="timetableDayHeading">
         </div>
-      </section>
+      </div>
       <div id="timetable-content">
       </div><button id="export-day-jpg" class="button button-secondary subtle export-jpg-button" type="button" data-i18n="exportDayJpg">Diesen Tag als JPG exportieren</button>
     </section>

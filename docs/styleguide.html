@@ -398,16 +398,32 @@
               <button class="admin-view-tab chip-button" type="button" role="tab" aria-selected="false">Configuration</button>
             </nav>
           </div>
-          <div class="sg-spec">
-            <h3>Day tabs and filters <code>.timetable-day.chip-button</code></h3>
-            <div class="timetable-filter-row" data-sg-toggle>
-              <button type="button" class="chip-button timetable-day timetable-filter-button favorite-filter" aria-pressed="false"><i class="filter-favorite-icon fa-regular fa-heart" aria-hidden="true"></i><span>Favourites</span></button>
-              <button type="button" class="chip-button timetable-day timetable-filter-button" aria-pressed="false" aria-expanded="false"><i class="fa-solid fa-filter" aria-hidden="true"></i><span>Categories</span><span class="event-category-filter-count"></span></button>
-            </div>
-            <div class="timetable-days" role="tablist" data-sg-tabs style="margin-top: var(--space-3)">
-              <button type="button" class="chip-button timetable-day active" role="tab" aria-selected="true">Friday</button>
-              <button type="button" class="chip-button timetable-day" role="tab" aria-selected="false">Saturday</button>
-              <button type="button" class="chip-button timetable-day" role="tab" aria-selected="false">Sunday</button>
+          <div class="sg-spec sg-menu" style="min-height: 400px">
+            <h3>Timetable toolbar <code>.timetable-toolbar</code></h3>
+            <p class="hint">The first line holds the Now chip and one Filter chip; its menu has the Favorites only switch and the category switches, and its badge counts every active filter. The day tabs sit on the second line and use short names on phones. The Now chip appears only when live timetable is switched on and something is still on today; its dot pulses while an event is running.</p>
+            <div class="timetable-toolbar">
+              <div class="timetable-filter-row" data-sg-toggle>
+                <div class="now-next-container">
+                  <button type="button" class="chip-button timetable-filter-button now-next-toggle is-live" aria-expanded="true" aria-controls="sg-now-next"><span class="now-next-dot" aria-hidden="true"></span><span class="chip-label">Now</span><span class="event-category-filter-count now-next-count">2</span></button>
+                  <section id="sg-now-next" class="now-next-menu" aria-label="Happening now and up next today">
+                    <div class="now-next-group">
+                      <h4>Happening now</h4>
+                      <button type="button" class="now-next-item"><time>13:00–14:30</time><span class="now-next-text"><span class="now-next-title">Sunrise Set</span><small>Main stage</small></span><i class="fa-solid fa-heart" aria-hidden="true"></i></button>
+                      <button type="button" class="now-next-item"><time>12:30–14:00</time><span class="now-next-text"><span class="now-next-title">Yoga Flow</span><small>Dome</small></span></button>
+                    </div>
+                    <div class="now-next-group">
+                      <h4>Up next</h4>
+                      <button type="button" class="now-next-item"><time>14:00–15:00</time><span class="now-next-text"><span class="now-next-title">Fire Spinning Workshop</span><small>Camp Ember</small></span></button>
+                    </div>
+                  </section>
+                </div>
+                <button type="button" class="chip-button timetable-day timetable-filter-button active" aria-pressed="true" aria-expanded="false"><i class="fa-solid fa-filter" aria-hidden="true"></i><span class="chip-label">Filters</span><span class="event-category-filter-count">2</span></button>
+              </div>
+              <div class="timetable-days" role="tablist" data-sg-tabs>
+                <button type="button" class="chip-button timetable-day active" role="tab" aria-selected="true" aria-label="Friday"><span class="day-name-long">Friday</span><span class="day-name-short" aria-hidden="true">Fri</span></button>
+                <button type="button" class="chip-button timetable-day" role="tab" aria-selected="false" aria-label="Saturday"><span class="day-name-long">Saturday</span><span class="day-name-short" aria-hidden="true">Sat</span></button>
+                <button type="button" class="chip-button timetable-day" role="tab" aria-selected="false" aria-label="Sunday"><span class="day-name-long">Sunday</span><span class="day-name-short" aria-hidden="true">Sun</span></button>
+              </div>
             </div>
           </div>
         </section>
@@ -715,6 +731,14 @@
             button.classList.toggle('active', on);
             const heart = button.querySelector('.filter-favorite-icon');
             if (heart) heart.className = 'filter-favorite-icon ' + (on ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+          })
+        );
+        document.querySelectorAll('.now-next-toggle').forEach((toggle) =>
+          toggle.addEventListener('click', () => {
+            const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+            const open = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(open));
+            menu.hidden = !open;
           })
         );
         document.querySelectorAll('[data-sg-tabs]').forEach((group) =>

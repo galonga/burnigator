@@ -122,8 +122,7 @@ h4 {
   line-height: 1.35;
 }
 .sidebar h2,
-.editor h2,
-.timetable-view > h2 {
+.editor h2 {
   font-size: var(--type-title);
   font-weight: 650;
   letter-spacing: 0;
@@ -1385,8 +1384,14 @@ input[type='search'] {
   #timetable-filters {
     position: relative;
   }
-  .event-category-filter-container {
+  .event-category-filter-container,
+  .now-next-container {
     position: static;
+  }
+  .now-next-menu {
+    right: 0;
+    width: auto;
+    z-index: 50;
   }
   .event-category-filter-options {
     top: calc(100% + 5px);
@@ -1405,31 +1410,28 @@ input[type='search'] {
   }
 }
 
-/* Distinguish day navigation from event filters */
-.timetable-filter-section {
-  margin: 0 0 18px;
-}
-.timetable-day-section {
-  margin: 0 0 0;
-}
-.timetable-section-label {
-  margin: 0 0 7px;
-  color: var(--color-on-surface-variant);
-  font-size: var(--type-small);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+/* Timetable toolbar: the Now chip and the Filter chip on the first line, the day tabs on the second */
+.timetable-toolbar {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
 }
 #timetable-filters.timetable-filter-row {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--space-2);
+  min-width: 0;
   margin: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--color-outline);
-  border-radius: var(--shape-control);
-  background: var(--color-surface-low);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.event-category-filter-heading {
+  margin: var(--space-2) 0 0;
+  color: var(--color-on-surface-variant);
+  font-weight: 500;
 }
 .timetable-filter-row .timetable-filter-button.chip-button,
 .timetable-filter-row .favorite-filter.chip-button {
@@ -1457,14 +1459,130 @@ input[type='search'] {
   color: var(--color-on-accent-container);
 }
 .timetable-days {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: var(--space-1);
+  min-width: 0;
   margin: 0;
   padding: 0;
   overflow-x: auto;
   border-bottom: 1px solid var(--color-outline);
   scrollbar-width: thin;
+}
+.timetable-days[hidden] {
+  display: none;
+}
+.day-name-short {
+  display: none;
+}
+
+/* Now chip and its menu */
+.now-next-container {
+  position: relative;
+  flex: 0 0 auto;
+}
+.now-next-container[hidden] {
+  display: none;
+}
+.now-next-dot {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-on-surface-variant);
+}
+.now-next-toggle.is-live .now-next-dot {
+  background: var(--color-alert);
+  animation: now-next-pulse 2s ease-in-out infinite;
+}
+@keyframes now-next-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-alert) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+.now-next-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: var(--space-3);
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(70vh, 520px);
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--shape-card);
+  background: var(--color-surface-high);
+  box-shadow: var(--elevation-2);
+}
+.now-next-menu[hidden] {
+  display: none;
+}
+.now-next-group {
+  display: grid;
+  gap: 2px;
+}
+.now-next-group > h4 {
+  margin: 0 0 var(--space-1);
+  color: var(--color-on-surface-variant);
+  font-weight: 500;
+}
+.now-next-group > .hint {
+  margin: 0;
+}
+.now-next-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--shape-control);
+  background: none;
+  color: var(--color-on-surface);
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+.now-next-item:hover {
+  background: color-mix(in srgb, var(--color-on-surface) var(--state-hover), transparent);
+}
+.now-next-item:active {
+  background: color-mix(in srgb, var(--color-on-surface) var(--state-pressed), transparent);
+}
+.now-next-item time {
+  flex: 0 0 auto;
+  min-width: 6.5em;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.now-next-text {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.now-next-title {
+  overflow-wrap: anywhere;
+}
+.now-next-text small {
+  color: var(--color-on-surface-variant);
+}
+.now-next-item i {
+  color: var(--color-alert);
+}
+@media (prefers-reduced-motion: reduce) {
+  .now-next-toggle.is-live .now-next-dot {
+    animation: none;
+  }
 }
 .timetable-days {
   box-sizing: border-box;
@@ -1638,17 +1756,19 @@ input[type='search'] {
   }
 }
 @media (max-width: 760px) {
-  .timetable-filter-section {
-    margin-bottom: 16px;
-  }
-  .timetable-filter-row .timetable-filter-button.chip-button,
-  .timetable-filter-row .favorite-filter.chip-button {
+  .timetable-filter-row .timetable-filter-button.chip-button {
     min-height: 42px;
-    padding: 8px 11px;
+    padding: 8px 12px;
   }
   .timetable-day.chip-button {
     min-height: 44px;
-    padding: 9px 14px;
+    padding: 9px 12px;
+  }
+  .day-name-long {
+    display: none;
+  }
+  .day-name-short {
+    display: inline;
   }
 }
 @media (max-width: 760px) {
@@ -1731,8 +1851,7 @@ h3 {
   font-size: var(--type-title-small);
   line-height: 1.35;
 }
-h4,
-.timetable-section-label {
+h4 {
   font-size: var(--type-label);
   line-height: 1.35;
 }

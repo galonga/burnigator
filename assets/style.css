@@ -555,10 +555,6 @@ small {
   padding: 24px;
   overflow: auto;
 }
-.timetable-view > h2 {
-  margin: 0 0 18px;
-  color: var(--color-primary);
-}
 .timetable-scroll {
   overflow: auto;
 }
@@ -1409,7 +1405,7 @@ small {
   body.print-day .topbar,
   body.print-day #map-view,
   body.print-day .owner-credit,
-  body.print-day .timetable-days,
+  body.print-day .timetable-toolbar,
   body.print-day #export-day-pdf {
     display: none !important;
   }
@@ -1420,10 +1416,6 @@ small {
     overflow: visible;
     padding: 0;
     background: var(--color-white);
-  }
-  body.print-day #timetable-view > h2 {
-    margin: 0 0 8mm;
-    font-size: 20pt;
   }
   body.print-day #timetable-content,
   body.print-day .timetable-scroll {
@@ -3104,54 +3096,7 @@ small {
   text-align: right;
 }
 
-/* Now / next strip and clashing favourites */
-.now-next {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--color-outline);
-  border-radius: var(--shape-control);
-  background: var(--color-primary-container-soft);
-}
-.now-next[hidden] {
-  display: none;
-}
-.now-next-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-.now-next-group > strong {
-  flex: 0 0 8.5em;
-  color: var(--color-primary);
-}
-.now-next-chips {
-  display: flex;
-  flex: 1 1 0;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.now-next-chip {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-2);
-  max-width: 100%;
-  text-align: left;
-}
-.now-next-chip time {
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--type-weight-medium);
-}
-.now-next-chip small {
-  opacity: 0.8;
-}
-.now-next-chip i {
-  color: var(--color-alert);
-}
+/* Clashing favourites */
 .clash-summary {
   margin: 0 0 var(--space-2);
   padding: var(--space-2) var(--space-3);
@@ -3184,9 +3129,4 @@ small {
   color: var(--color-on-surface);
   font-size: 0.85rem;
   font-weight: var(--type-weight-medium);
-}
-@media (max-width: 760px) {
-  .now-next-group > strong {
-    flex-basis: 100%;
-  }
 }

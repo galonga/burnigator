@@ -77,5 +77,5 @@ When an interface context calls for a button, chip, switch, card, field, dialog,
 - Place rows, expandable POIs, SoundCloud controls, and the event favorite control use Light.
 - App install, icon picker, and translation controls use Outlined.
 - POI program links in the place list use full-width Outlined buttons; map popup program links use Outlined buttons like the WWW translation action; WWW event detail links and other inline links use Text buttons.
-- Map/WWW navigation and admin views use Chips. Festival day selection uses tab-shaped Chip controls visually joined to the timetable surface; WWW filters use outlined controls in a separate, labeled group.
+- Map/WWW navigation and admin views use Chips. Festival day selection uses tab-shaped Chip controls visually joined to the timetable surface. The timetable toolbar has two lines: the Now chip and one Filter chip (outlined controls whose menus are elevated surfaces), then the day tabs.
 - Map POI details and WWW event details share the same rounded surface, heading, and description typography. WWW event detail actions keep the favorite and close controls together at the end of the header.
