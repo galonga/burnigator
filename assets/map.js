@@ -195,7 +195,7 @@
   const festivalDay = () => weekdayKeys[new Date().getDay()];
   let selectedDay = festivalDay(),
     daySelectionTouched = false;
-  let noticeboard;
+  let noticeboard, programmeDensity;
   const preferencesKey = 'imageMapCategoryPrefs';
   let prefs = {};
   try {
@@ -561,6 +561,11 @@
     openDetails: (trigger, item) =>
       bindEventTooltip(trigger, item.event, item.ownerId, item.location, item.day),
   });
+  programmeDensity = window.BurnigatorProgramDensity.create({
+    data,
+    visible: (ownerId, day, event) => eventShown(ownerId, day, event),
+    jumpToTime: jumpToProgrammeTime,
+  });
   renderTimetable();
   function legacyEventFavoriteKey(ownerId, day, event) {
     return JSON.stringify([ownerId, day, event.start || event.time || '', event.end || '', event.text || '']);
@@ -621,6 +626,8 @@
     const block = document.createElement('button');
     block.type = 'button';
     block.className = 'timeline-event';
+    block.dataset.ownerId = ownerId;
+    block.dataset.eventDay = day;
     block.dataset.favoriteKey = eventFavoriteKey(ownerId, day, event);
     if (event.id) block.dataset.eventId = event.id;
     block.style.backgroundColor = eventBoxColor(event.categories);
@@ -914,6 +921,31 @@
       block.click();
     }, 60);
   }
+  function jumpToProgrammeTime(item, minute) {
+    const scroll = document.querySelector('#timetable-content .timetable-scroll');
+    if (!scroll) return;
+    if (item?.event?.id) {
+      const block = [...scroll.querySelectorAll('.timeline-event')].find(
+        (candidate) =>
+          candidate.dataset.eventId === item.event.id &&
+          candidate.dataset.ownerId === item.ownerId &&
+          candidate.dataset.eventDay === item.day
+      );
+      if (block) {
+        block.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+        return;
+      }
+    }
+    const axis = scroll.querySelector('.timeline-axis-heading'),
+      place = scroll.querySelector('.timeline-place-heading');
+    if (!axis) return;
+    const placeWidth = place?.getBoundingClientRect().width || 0,
+      timelineWidth = axis.getBoundingClientRect().width,
+      timelineViewport = Math.max(0, scroll.clientWidth - placeWidth),
+      target = placeWidth + (timelineWidth * minute) / 1440,
+      center = placeWidth + timelineViewport / 2;
+    scroll.scrollLeft = Math.max(0, Math.min(target - center, scroll.scrollWidth - scroll.clientWidth));
+  }
   function renderTimetable() {
     noticeboard?.render();
     const host = document.getElementById('timetable-content'),
@@ -1093,6 +1125,7 @@
     const today = festivalDay();
     if (!daySelectionTouched && visibleDays.includes(today)) selectedDay = today;
     else if (!visibleDays.includes(selectedDay)) selectedDay = visibleDays[0] || today;
+    programmeDensity?.render(selectedDay);
     visibleDays.forEach((day) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -1804,6 +1837,7 @@
     if (track) window.trackAppEvent?.('Visitor', 'view_select', tab);
     const timetable = tab === 'timetable';
     const noticeboardView = tab === 'noticeboard';
+    document.body.classList.toggle('noticeboard-mode', noticeboardView);
     saveActiveTab(tab);
     document.getElementById('map-view').hidden = timetable || noticeboardView;
     document.getElementById('timetable-view').hidden = !timetable;

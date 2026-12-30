@@ -58,10 +58,6 @@
         next = [...host.querySelectorAll('.noticeboard-row')]
           .find((row) => row.dataset.eventKey === state.key)
           ?.querySelector('.noticeboard-title');
-      } else if (state.type === 'density') {
-        next = [...host.querySelectorAll('.noticeboard-density-hour')].find(
-          (button) => button.dataset.hour === state.hour
-        );
       }
       if (!next) return;
       next.focus({ preventScroll: true });
@@ -76,9 +72,7 @@
           ? { type: 'search', start: active.selectionStart, end: active.selectionEnd }
           : active.classList.contains('noticeboard-title')
             ? { type: 'event', key: active.closest('.noticeboard-row')?.dataset.eventKey }
-            : active.classList.contains('noticeboard-density-hour')
-              ? { type: 'density', hour: active.dataset.hour }
-              : null
+            : null
         : null;
       const day = currentDay();
       const minute = currentMinute();
@@ -117,107 +111,6 @@
       };
       searchLabel.append(searchCaption, search);
       host.appendChild(searchLabel);
-
-      const density = make('section', 'noticeboard-density');
-      const densityHead = make('div', 'noticeboard-density-head');
-      const densityTitle = make('h2', '', t('programmeDensity'));
-      densityTitle.dataset.i18n = 'programmeDensity';
-      densityTitle.id = 'noticeboard-density-title';
-      const densityHint = make('p', 'noticeboard-sr-only', t('programmeDensityHint'));
-      densityHint.dataset.i18n = 'programmeDensityHint';
-      densityHint.id = 'noticeboard-density-description';
-      const legend = make('ul', 'noticeboard-density-legend');
-      ['low', 'medium', 'high'].forEach((level) => {
-        const key = 'density' + level[0].toUpperCase() + level.slice(1);
-        const item = make('li', 'density-legend-' + level, t(key));
-        item.dataset.i18n = key;
-        legend.appendChild(item);
-      });
-      densityHead.append(densityTitle, legend);
-      density.append(densityHead, densityHint);
-      const densityTrack = make('div', 'noticeboard-density-track');
-      const densityBar = make('div', 'noticeboard-density-bar');
-      densityBar.setAttribute('role', 'group');
-      densityBar.setAttribute('aria-label', t('programmeDensity'));
-      densityBar.setAttribute('aria-labelledby', densityTitle.id);
-      densityBar.setAttribute('aria-describedby', densityHint.id);
-      const densitySlots = root.BurnigatorNoticeboardCore.calculateDensity(
-        dayItems,
-        query,
-        root.AppI18n.lang()
-      );
-      for (let hour = 0; hour < 24; hour++) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'button-light noticeboard-density-hour';
-        button.dataset.hour = String(hour);
-        const hourSlots = densitySlots.slice(hour * 4, hour * 4 + 4);
-        const quarterLabels = hourSlots.map((slot) => {
-          const time = String(Math.floor(slot.start / 60)).padStart(2, '0') + ':' + String(slot.start % 60).padStart(2, '0');
-          const levelKey = 'density' + slot.level[0].toUpperCase() + slot.level.slice(1);
-          return t('densitySlotLabel')
-            .replace('{time}', time)
-            .replace('{level}', t(levelKey))
-            .replace('{count}', String(slot.count));
-        });
-        const hourLabel = String(hour).padStart(2, '0') + ':00–' + String(hour + 1).padStart(2, '0') + ':00';
-        let selectedQuarter = 0;
-        const syncQuarter = () => {
-          button.setAttribute('aria-valuenow', String(selectedQuarter));
-          button.setAttribute('aria-valuetext', quarterLabels[selectedQuarter]);
-        };
-        button.setAttribute('role', 'slider');
-        button.setAttribute('aria-label', hourLabel + ' · ' + quarterLabels.join('; '));
-        button.setAttribute('aria-valuemin', '0');
-        button.setAttribute('aria-valuemax', '3');
-        syncQuarter();
-        button.title = hourLabel + ': ' + quarterLabels.join(' · ');
-        hourSlots.forEach((slot) => {
-          const quarter = make('span', 'noticeboard-density-quarter density-' + slot.level);
-          quarter.setAttribute('aria-hidden', 'true');
-          button.appendChild(quarter);
-        });
-        button.onkeydown = (event) => {
-          if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
-            event.preventDefault();
-            selectedQuarter = Math.min(3, selectedQuarter + 1);
-            syncQuarter();
-          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
-            event.preventDefault();
-            selectedQuarter = Math.max(0, selectedQuarter - 1);
-            syncQuarter();
-          } else if (event.key === 'Home') {
-            event.preventDefault();
-            selectedQuarter = 0;
-            syncQuarter();
-          } else if (event.key === 'End') {
-            event.preventDefault();
-            selectedQuarter = 3;
-            syncQuarter();
-          }
-        };
-        button.onclick = (event) => {
-          if (event.detail !== 0) {
-            const rect = button.getBoundingClientRect();
-            const offset = event.clientX - rect.left;
-            selectedQuarter = Math.max(0, Math.min(3, Math.floor((offset / rect.width) * 4)));
-            syncQuarter();
-          }
-          const slot = hourSlots[selectedQuarter];
-          const target = filtered.find((item) => item.start <= slot.start && slot.start < item.end);
-          scrollToItem(target || filtered.find((item) => item.start >= slot.start));
-        };
-        densityBar.appendChild(button);
-      }
-      densityTrack.appendChild(densityBar);
-      const densityAxis = make('div', 'noticeboard-density-axis');
-      densityAxis.setAttribute('aria-hidden', 'true');
-      for (let hour = 0; hour < 24; hour++) {
-        densityAxis.appendChild(make('span', '', String(hour).padStart(2, '0')));
-      }
-      densityTrack.appendChild(densityAxis);
-      density.appendChild(densityTrack);
-      host.appendChild(density);
 
       const columns = make('div', 'noticeboard-columns');
       ['noticeboardTimeColumn', 'noticeboardEventColumn', 'noticeboardPlaceColumn', 'noticeboardNoteColumn'].forEach((key) => {

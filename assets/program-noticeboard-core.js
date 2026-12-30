@@ -1,4 +1,4 @@
-/* Pure search and programme-density helpers for the noticeboard and Node tests. */
+/* Pure noticeboard search and timetable-density helpers shared with Node tests. */
 (function (root) {
   const { eventSpan, previousDay } = root.BurnigatorTimetable || require('./timetable-core.js');
 
