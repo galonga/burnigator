@@ -54,11 +54,18 @@ check(!invalidProgramTimes(['mon' => [['start' => '22:00', 'end' => '02:00']]]),
 check(!invalidProgramTimes(['mon' => [['start' => '22:00', 'end' => '00:00']]]), 'an end of 00:00 is valid');
 check(!invalidProgramTimes(['mon' => [['start' => '10:00']]]), 'a missing end time is valid');
 check(!invalidProgramTimes('nonsense'), 'non-array input is not flagged');
+check(!invalidProgramRegistration(['mon' => [['registrationStatus' => 'open', 'capacity' => 10, 'placesRemaining' => 4]]]), 'valid registration data is accepted');
+check(invalidProgramRegistration(['mon' => [['capacity' => -1]]]), 'negative capacity is rejected');
+check(invalidProgramRegistration(['mon' => [['placesRemaining' => 1.5]]]), 'fractional remaining places are rejected');
+check(invalidProgramRegistration(['mon' => [['capacity' => 2, 'placesRemaining' => 3]]]), 'remaining places cannot exceed capacity');
+check(invalidProgramRegistration(['mon' => [['registrationStatus' => 'waitlist']]]), 'unknown registration status values are rejected');
+check(!invalidProgramRegistration(['mon' => [['text' => 'legacy event']]]), 'legacy events without registration data remain valid');
 
 // cleanProgram
 $program = cleanProgram([
     'mon' => [
         ['id' => 'abc-123', 'start' => '22:00', 'end' => '02:00', 'text' => ' <i>Fire show</i> ', 'categories' => ['music', 'bogus', 'music'], 'linkUrl' => 'https://example.org/x'],
+        ['id' => 'abc-124', 'start' => '12:00', 'end' => '13:00', 'text' => 'Workshop', 'registrationStatus' => 'open', 'capacity' => 20, 'placesRemaining' => 8, 'registrationUrl' => 'https://example.org/register'],
         ['start' => '25:00', 'text' => 'bad start'],
         ['start' => '10:00', 'end' => '9:99', 'text' => 'bad end'],
         ['start' => '10:00', 'text' => '   '],
@@ -68,13 +75,16 @@ $program = cleanProgram([
     'xyz' => [['start' => '10:00', 'text' => 'unknown day']],
 ]);
 check(array_keys($program) === ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], 'every weekday key is present, unknown days are dropped');
-check(count($program['mon']) === 2, 'invalid events are discarded');
+check(count($program['mon']) === 3, 'invalid events are discarded');
 check($program['mon'][0]['text'] === 'Fire show' && $program['mon'][0]['id'] === 'abc-123', 'valid event keeps its id and cleaned text');
 check($program['mon'][0]['categories'] === ['music'], 'unknown and duplicate categories are removed');
 check($program['mon'][0]['linkUrl'] === 'https://example.org/x', 'http(s) link is kept');
-check(preg_match('/^[a-f0-9]{32}$/D', $program['mon'][1]['id']) === 1, 'missing id is generated');
-check($program['mon'][1]['linkUrl'] === '', 'javascript: link is dropped');
-check(!array_key_exists('ownerOrderHash', $program['mon'][1]), 'a programme editor cannot assign an event owner');
+check($program['mon'][0]['registrationStatus'] === 'unknown', 'older events default to unknown registration status');
+check($program['mon'][1]['registrationStatus'] === 'open' && $program['mon'][1]['capacity'] === 20 && $program['mon'][1]['placesRemaining'] === 8, 'registration status and place counts survive cleaning');
+check($program['mon'][1]['registrationUrl'] === 'https://example.org/register', 'registration link survives cleaning');
+check(preg_match('/^[a-f0-9]{32}$/D', $program['mon'][2]['id']) === 1, 'missing id is generated');
+check($program['mon'][2]['linkUrl'] === '', 'javascript: link is dropped');
+check(!array_key_exists('ownerOrderHash', $program['mon'][2]), 'a programme editor cannot assign an event owner');
 $many = array_fill(0, 150, ['start' => '10:00', 'text' => 'x']);
 check(count(cleanProgram(['tue' => $many])['tue']) === 100, 'at most 100 events per day are kept');
 

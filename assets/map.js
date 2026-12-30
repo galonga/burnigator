@@ -21,7 +21,11 @@
   }
   const { enableTablistKeys, makeGlyph, safeColor } = window.BurnigatorMapUi;
   document.getElementById('refresh-data')?.addEventListener('click', (event) => {
-    const activeTab = document.getElementById('timetable-view')?.hidden ? 'map' : 'timetable';
+    const activeTab = !document.getElementById('timetable-view')?.hidden
+      ? 'timetable'
+      : !document.getElementById('noticeboard-view')?.hidden
+        ? 'noticeboard'
+        : 'map';
     saveActiveTab(activeTab);
     window.trackAppEvent?.('Visitor', 'refresh_data');
     event.currentTarget.disabled = true;
@@ -191,6 +195,7 @@
   const festivalDay = () => weekdayKeys[new Date().getDay()];
   let selectedDay = festivalDay(),
     daySelectionTouched = false;
+  let noticeboard, programmeDensity;
   const preferencesKey = 'imageMapCategoryPrefs';
   let prefs = {};
   try {
@@ -549,6 +554,18 @@
   }
   loadEventOwnerStatus();
   window.addEventListener('burnigator-event-auth-changed', loadEventOwnerStatus);
+  noticeboard = window.BurnigatorNoticeboard.create({
+    data,
+    visible: (ownerId, day, event) => eventShown(ownerId, day, event),
+    isFavorite: (ownerId, day, event) => eventIsFavorite(ownerId, day, event),
+    openDetails: (trigger, item) =>
+      bindEventTooltip(trigger, item.event, item.ownerId, item.location, item.day),
+  });
+  programmeDensity = window.BurnigatorProgramDensity.create({
+    data,
+    visible: (ownerId, day, event) => eventShown(ownerId, day, event),
+    jumpToTime: jumpToProgrammeTime,
+  });
   renderTimetable();
   function legacyEventFavoriteKey(ownerId, day, event) {
     return JSON.stringify([ownerId, day, event.start || event.time || '', event.end || '', event.text || '']);
@@ -609,6 +626,8 @@
     const block = document.createElement('button');
     block.type = 'button';
     block.className = 'timeline-event';
+    block.dataset.ownerId = ownerId;
+    block.dataset.eventDay = day;
     block.dataset.favoriteKey = eventFavoriteKey(ownerId, day, event);
     if (event.id) block.dataset.eventId = event.id;
     block.style.backgroundColor = eventBoxColor(event.categories);
@@ -902,7 +921,33 @@
       block.click();
     }, 60);
   }
+  function jumpToProgrammeTime(item, minute) {
+    const scroll = document.querySelector('#timetable-content .timetable-scroll');
+    if (!scroll) return;
+    if (item?.event?.id) {
+      const block = [...scroll.querySelectorAll('.timeline-event')].find(
+        (candidate) =>
+          candidate.dataset.eventId === item.event.id &&
+          candidate.dataset.ownerId === item.ownerId &&
+          candidate.dataset.eventDay === item.day
+      );
+      if (block) {
+        block.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+        return;
+      }
+    }
+    const axis = scroll.querySelector('.timeline-axis-heading'),
+      place = scroll.querySelector('.timeline-place-heading');
+    if (!axis) return;
+    const placeWidth = place?.getBoundingClientRect().width || 0,
+      timelineWidth = axis.getBoundingClientRect().width,
+      timelineViewport = Math.max(0, scroll.clientWidth - placeWidth),
+      target = placeWidth + (timelineWidth * minute) / 1440,
+      center = placeWidth + timelineViewport / 2;
+    scroll.scrollLeft = Math.max(0, Math.min(target - center, scroll.scrollWidth - scroll.clientWidth));
+  }
   function renderTimetable() {
+    noticeboard?.render();
     const host = document.getElementById('timetable-content'),
       dayHost = document.getElementById('timetable-days'),
       previousScrollLeft = host.querySelector('.timetable-scroll')?.scrollLeft || 0;
@@ -1154,6 +1199,9 @@
       hourLabels.appendChild(label);
     }
     axisHead.appendChild(hourLabels);
+    const densityHost = document.createElement('div');
+    densityHost.id = 'programme-density';
+    axisHead.appendChild(densityHost);
     hr.appendChild(axisHead);
     head.appendChild(hr);
     const tbody = document.createElement('tbody');
@@ -1244,6 +1292,7 @@
     table.append(head, tbody);
     scroll.appendChild(table);
     host.appendChild(scroll);
+    programmeDensity?.render(selectedDay, densityHost);
     if (previousScrollLeft) scroll.scrollLeft = previousScrollLeft;
     renderClashSummary();
     updateCurrentTimeIndicators();
@@ -1460,6 +1509,31 @@
       };
       syncClash();
       popup.appendChild(clashNote);
+      const registrationKey = window.BurnigatorProgramRegistration.statusKey(
+        event.registrationStatus
+      );
+      const registration = document.createElement('p');
+      registration.className = 'program-tooltip-registration';
+      registration.textContent = window.AppI18n.t(registrationKey);
+      if (Number.isInteger(event.placesRemaining)) {
+        const placeKey = Number.isInteger(event.capacity) ? 'placesRemainingOf' : 'placesRemaining';
+        const placeText = Number.isInteger(event.capacity)
+          ? window.AppI18n.t(placeKey)
+              .replace('{remaining}', String(event.placesRemaining))
+              .replace('{capacity}', String(event.capacity))
+          : window.AppI18n.t(placeKey).replace('{count}', String(event.placesRemaining));
+        registration.append(' · ', placeText);
+      }
+      popup.appendChild(registration);
+      if (event.registrationUrl) {
+        const registrationLink = document.createElement('a');
+        registrationLink.className = 'program-tooltip-registration-link button-text';
+        registrationLink.href = event.registrationUrl;
+        registrationLink.target = '_blank';
+        registrationLink.rel = 'noopener noreferrer';
+        registrationLink.textContent = window.AppI18n.t('registrationLinkAction');
+        popup.appendChild(registrationLink);
+      }
       if (event.host) {
         const host = document.createElement('p');
         host.className = 'program-tooltip-host';
@@ -1765,17 +1839,20 @@
   function switchTab(tab, track = true) {
     if (track) window.trackAppEvent?.('Visitor', 'view_select', tab);
     const timetable = tab === 'timetable';
-    saveActiveTab(timetable ? 'timetable' : 'map');
-    document.getElementById('map-view').hidden = timetable;
+    const noticeboardView = tab === 'noticeboard';
+    document.body.classList.toggle('noticeboard-mode', noticeboardView);
+    saveActiveTab(tab);
+    document.getElementById('map-view').hidden = timetable || noticeboardView;
     document.getElementById('timetable-view').hidden = !timetable;
+    document.getElementById('noticeboard-view').hidden = !noticeboardView;
     const mapTab = document.getElementById('map-tab'),
       timeTab = document.getElementById('timetable-tab');
-    mapTab.classList.toggle('active', !timetable);
+    mapTab.classList.toggle('active', !timetable && !noticeboardView);
     timeTab.classList.toggle('active', timetable);
-    mapTab.setAttribute('aria-selected', String(!timetable));
+    mapTab.setAttribute('aria-selected', String(!timetable && !noticeboardView));
     timeTab.setAttribute('aria-selected', String(timetable));
     if (timetable) setTimeout(positionTodayTimelineOnMobile, 50);
-    else
+    else if (!noticeboardView)
       setTimeout(() => {
         map.invalidateSize();
         if (!mapHasBeenShown) {
@@ -1791,11 +1868,11 @@
   try {
     const urlTab = new URL(window.location.href).searchParams.get('burnigatorView');
     restoredTab =
-      urlTab === 'map' || urlTab === 'timetable'
+      urlTab === 'map' || urlTab === 'timetable' || urlTab === 'noticeboard'
         ? urlTab
         : sessionStorage.getItem('burnigatorActiveTab') || '';
   } catch (_) {}
-  if (restoredTab === 'map') switchTab('map', false);
+  if (restoredTab === 'map' || restoredTab === 'noticeboard') switchTab(restoredTab, false);
   else switchTab('timetable', false);
   // Links like index.php?event=<id> or ?poi=<id> open that event's details or that place on the map.
   function openDeepLink() {

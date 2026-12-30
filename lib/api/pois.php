@@ -6,6 +6,9 @@ declare(strict_types=1);
 function apiSavePoiAction(string $role, array $in): void
 {
     $canEditProgram = $role === 'owner';
+    if ($canEditProgram && invalidProgramRegistration($in['poi']['program'] ?? [])) {
+        respond(400, ['error' => 'invalid_event_registration']);
+    }
     if ($canEditProgram && invalidProgramTimes($in['poi']['program'] ?? [])) {
         respond(400, ['error' => 'invalid_event_time']);
     }
@@ -90,6 +93,9 @@ function apiSavePoisAction(array $in): void
         respond(400, ['error' => 'Ungültige POI-Daten.']);
     }
     foreach ($items as $incomingPoi) {
+        if (is_array($incomingPoi) && invalidProgramRegistration($incomingPoi['program'] ?? [])) {
+            respond(400, ['error' => 'invalid_event_registration']);
+        }
         if (is_array($incomingPoi) && invalidProgramTimes($incomingPoi['program'] ?? [])) {
             respond(400, ['error' => 'invalid_event_time']);
         }

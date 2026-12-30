@@ -8,6 +8,9 @@ Versions use CalVer in the form `YEAR.MONTH.BUILD`, for example `2026.11.1359`. 
 
 ### Added
 
+- **Programme noticeboard:** a separate responsive visitor view searches programme titles, places, hosts and descriptions, and shows only the current day's ongoing and upcoming items in a compact list. Existing favourites and category filters still apply. Event details and list rows show manually maintained registration status, capacity and remaining places, with an optional registration link. Owners maintain these fields in the programme editor; Burnigator does not collect attendee registration data.
+- **Programme density:** the timetable header shows a compact, keyboard-accessible 15-minute line beneath its hour labels for overlapping activities on the selected day. It follows programme filters and jumps to the selected time; it does not represent attendee numbers or room occupancy.
+
 - **Style guide for developers:** `docs/styleguide.html` shows every shared component (buttons, chips, fields, switches, cards, admin editors, popups, timetable blocks, status messages) and its states with the real stylesheets, plus a palette picker for trying theme colours. It is not part of the release zip.
 
 ### Changed

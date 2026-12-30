@@ -79,7 +79,7 @@ if (empty($_SESSION['admin'])) {
 <header class="topbar">
   <h1 data-i18n="adminTitle">Eventverwaltung</h1><span class="admin-app-name">Burnigator</span>
   <nav>
-    <select id="language-switch" aria-label="Language" data-i18n-aria="lang"><option value="de">DE</option><option value="en">EN</option></select> <a class="button button-secondary subtle" href="index.php" data-i18n="visitorMap">Besucherkarte</a> <a class="button button-primary button-danger danger" href="?logout=1" data-i18n="logout">Abmelden</a>
+    <select id="language-switch" aria-label="Language" data-i18n-aria="lang"><option value="de">DE</option><option value="en">EN</option></select> <a class="button button-secondary subtle" href="index.php" data-i18n="visitorMap">Besucherkarte</a> <a class="button button-secondary subtle" href="index.php?burnigatorView=noticeboard" data-i18n="noticeboardTab">Anzeigentafel</a> <a class="button button-primary button-danger danger" href="?logout=1" data-i18n="logout">Abmelden</a>
   </nav>
 </header>
 <main class="admin-layout" data-role="<?php 
@@ -356,7 +356,7 @@ XWDYD,canceled
     echo json_encode($role);
     ?>;</script><script src="assets/vendor/leaflet/leaflet.js" crossorigin=""></script><script src="<?= assetUrl('assets/fa-icons.js') ?>"></script><script src="<?= assetUrl('assets/i18n.js') ?>"></script><?php 
     echo appInitialThemeScript();
-    ?><script src="<?= assetUrl('assets/theme.js') ?>"></script><script src="<?= assetUrl('assets/admin-program.js') ?>"></script><script src="<?= assetUrl('assets/admin.js') ?>"></script><script src="<?= assetUrl('assets/backup-admin.js') ?>"></script><?php 
+    ?><script src="<?= assetUrl('assets/theme.js') ?>"></script><script src="<?= assetUrl('assets/program-registration.js') ?>"></script><script src="<?= assetUrl('assets/admin-program.js') ?>"></script><script src="<?= assetUrl('assets/admin.js') ?>"></script><script src="<?= assetUrl('assets/backup-admin.js') ?>"></script><?php
 }
 ?></body>
 </html>

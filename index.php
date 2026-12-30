@@ -92,7 +92,7 @@ if ($titleLinkUrl !== '') {
     <link rel="stylesheet" href="<?= assetUrl('assets/design-system.css') ?>"><script src="<?= assetUrl('assets/matomo.js') ?>"></script><?php 
 echo appInitialThemeScript(is_array($publicMap) ? $publicMap : null);
 ?><script src="<?= assetUrl('assets/theme.js') ?>"></script></head>
-<body class="public-page">
+<body class="public-page<?= (($_GET['burnigatorView'] ?? '') === 'noticeboard') ? ' noticeboard-mode' : '' ?>">
   <header class="topbar">
     <div class="topbar-brand"><?= $brandOpen ?>
       <h1 id="map-title">Event</h1><img id="map-logo" alt="" hidden><?= $brandClose ?>
@@ -134,6 +134,9 @@ echo appInitialThemeScript(is_array($publicMap) ? $publicMap : null);
       <div id="timetable-content">
       </div><button id="export-day-jpg" class="button button-secondary subtle export-jpg-button" type="button" data-i18n="exportDayJpg">Diesen Tag als JPG exportieren</button>
     </section>
+    <section id="noticeboard-view" class="noticeboard-view" aria-label="Anzeigentafel" data-i18n-aria="noticeboardTab" hidden>
+      <div id="noticeboard-content"></div>
+    </section>
   </main>
   <footer class="owner-credit"><span data-i18n="ownerHint">Powered by|Powered by</span> <a href="https://burnigator.com" target="_blank" rel="noopener noreferrer">burnigator.com</a><span aria-hidden="true">·</span><a href="https://burnigator.com" target="_blank" rel="noopener noreferrer" data-i18n="sourceLink">Quellcode</a><?php 
 if ($impressUrl !== '') {
@@ -145,7 +148,7 @@ if ($impressUrl !== '') {
 <div id="share-toast" class="burnigator-toast" role="status" aria-live="polite" hidden></div>
 <div id="burnigator-easter-toast" class="burnigator-toast" role="status" aria-live="polite" hidden>
 </div>
-<script src="assets/vendor/leaflet/leaflet.js" crossorigin=""></script><script src="<?= assetUrl('assets/i18n.js') ?>"></script><script src="<?= assetUrl('assets/easter-egg.js') ?>"></script><script src="<?= assetUrl('assets/pwa.js') ?>"></script><script src="https://w.soundcloud.com/player/api.js" async></script><script src="assets/vendor/qrcode.min.js"></script><script src="<?= assetUrl('assets/stats.js') ?>"></script><script src="<?= assetUrl('assets/deeplink.js') ?>"></script><script src="<?= assetUrl('assets/timetable-core.js') ?>"></script><script src="<?= assetUrl('assets/map-ui.js') ?>"></script><script src="<?= assetUrl('assets/map-soundcloud.js') ?>"></script><script src="<?= assetUrl('assets/map-export.js') ?>"></script><script src="<?= assetUrl('assets/map.js') ?>"></script>
+<script src="assets/vendor/leaflet/leaflet.js" crossorigin=""></script><script src="<?= assetUrl('assets/i18n.js') ?>"></script><script src="<?= assetUrl('assets/easter-egg.js') ?>"></script><script src="<?= assetUrl('assets/pwa.js') ?>"></script><script src="https://w.soundcloud.com/player/api.js" async></script><script src="assets/vendor/qrcode.min.js"></script><script src="<?= assetUrl('assets/stats.js') ?>"></script><script src="<?= assetUrl('assets/deeplink.js') ?>"></script><script src="<?= assetUrl('assets/timetable-core.js') ?>"></script><script src="<?= assetUrl('assets/program-registration.js') ?>"></script><script src="<?= assetUrl('assets/program-noticeboard-core.js') ?>"></script><script src="<?= assetUrl('assets/program-density.js') ?>"></script><script src="<?= assetUrl('assets/program-noticeboard.js') ?>"></script><script src="<?= assetUrl('assets/map-ui.js') ?>"></script><script src="<?= assetUrl('assets/map-soundcloud.js') ?>"></script><script src="<?= assetUrl('assets/map-export.js') ?>"></script><script src="<?= assetUrl('assets/map.js') ?>"></script>
 <script src="<?= assetUrl('assets/avatar.js') ?>"></script><script src="<?= assetUrl('assets/pinboard.js') ?>"></script>
 </body>
 </html>

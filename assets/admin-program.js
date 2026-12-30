@@ -14,9 +14,11 @@
         userError,
         hasIncompleteEvent,
         hasInvalidEventTime,
+        hasInvalidEventRegistration,
         saveProgramEvent,
         refreshHistory,
       } = ctx;
+      const registrationStatuses = window.BurnigatorProgramRegistration;
       function normalizeProgram(program) {
         const out = {};
         const allowed = eventCategories.map((x) => x[0]);
@@ -38,6 +40,15 @@
               categories: Array.isArray(e.categories)
                 ? [...new Set(e.categories.filter((x) => allowed.includes(x)))]
                 : [],
+              registrationStatus: registrationStatuses.isValidStatus(e.registrationStatus)
+                ? e.registrationStatus
+                : 'unknown',
+              capacity: Number.isInteger(e.capacity) && e.capacity >= 0 ? e.capacity : null,
+              placesRemaining:
+                Number.isInteger(e.placesRemaining) && e.placesRemaining >= 0
+                  ? e.placesRemaining
+                  : null,
+              registrationUrl: typeof e.registrationUrl === 'string' ? e.registrationUrl.slice(0, 2048) : '',
             }));
         });
         return out;
@@ -295,6 +306,47 @@
               linkSection.appendChild(linkFields);
               const categorySection = section('eventSectionCategories');
               categorySection.appendChild(picker);
+              const registrationSection = section('registrationSection');
+              const registrationStatus = document.createElement('select');
+              registrationStatuses.statuses.forEach(({ value, key }) => {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = window.AppI18n.t(key);
+                option.dataset.i18n = key;
+                registrationStatus.appendChild(option);
+              });
+              registrationStatus.value = event.registrationStatus || 'unknown';
+              registrationStatus.onchange = () => (event.registrationStatus = registrationStatus.value);
+              const capacity = document.createElement('input');
+              capacity.type = 'number';
+              capacity.min = '0';
+              capacity.step = '1';
+              capacity.value = event.capacity ?? '';
+              capacity.oninput = () =>
+                (event.capacity = capacity.value === '' ? null : Number(capacity.value));
+              const remaining = document.createElement('input');
+              remaining.type = 'number';
+              remaining.min = '0';
+              remaining.step = '1';
+              remaining.value = event.placesRemaining ?? '';
+              remaining.oninput = () =>
+                (event.placesRemaining = remaining.value === '' ? null : Number(remaining.value));
+              const registrationUrl = document.createElement('input');
+              registrationUrl.type = 'url';
+              registrationUrl.maxLength = 2048;
+              registrationUrl.value = event.registrationUrl || '';
+              registrationUrl.oninput = () => (event.registrationUrl = registrationUrl.value);
+              const registrationHint = document.createElement('p');
+              registrationHint.className = 'hint';
+              registrationHint.textContent = window.AppI18n.t('registrationHint');
+              registrationHint.dataset.i18n = 'registrationHint';
+              registrationSection.append(
+                field('registrationStatusLabel', registrationStatus),
+                field('registrationCapacity', capacity),
+                field('registrationRemaining', remaining),
+                field('registrationLink', registrationUrl),
+                registrationHint
+              );
               const actions = document.createElement('div');
               actions.className = 'program-event-actions';
               if (role === 'www') {
@@ -315,7 +367,16 @@
                 actions.appendChild(saveEvent);
               }
               actions.appendChild(del);
-              eventCard.append(cardSummary, row, hint, note, detailsSection, linkSection, categorySection);
+              eventCard.append(
+                cardSummary,
+                row,
+                hint,
+                note,
+                detailsSection,
+                linkSection,
+                categorySection,
+                registrationSection
+              );
               if (role === 'owner') eventCard.appendChild(buildEventOwnerFields(event, drawEntries));
               eventCard.appendChild(actions);
               entries.appendChild(eventCard);
@@ -341,6 +402,10 @@
               linkUrl: '',
               linkText: '',
               categories: [],
+              registrationStatus: 'unknown',
+              capacity: null,
+              placesRemaining: null,
+              registrationUrl: '',
             });
             drawEntries();
           };
@@ -431,6 +496,10 @@
         if (hasIncompleteEvent(getData().timelines)) return false;
         if (hasInvalidEventTime(getData().timelines)) {
           say(window.AppI18n.t('invalidEventTime'), true);
+          return false;
+        }
+        if (hasInvalidEventRegistration(getData().timelines)) {
+          say(window.AppI18n.t('invalidEventRegistration'), true);
           return false;
         }
         const events = getData().timelines.flatMap((item) => Object.values(item.program || {}).flat());

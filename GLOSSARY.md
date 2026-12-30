@@ -38,6 +38,9 @@ A named, coloured group for POIs. Programme events have their own **event catego
 **Programme** (also **timetable**)
 The schedule of events across the days of the week. "Programme" is the content; "timetable" is the visitor view that shows it, one day at a time, with places as rows.
 
+**Noticeboard**
+A separate visitor view that lists ongoing and upcoming programme events for the current day with search. In the German interface it is called **Anzeigentafel**.
+
 **Programme day**
 One weekday (Monday to Sunday) of the programme. The first day of the week is configurable and individual days can be disabled.
 

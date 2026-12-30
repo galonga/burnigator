@@ -71,6 +71,7 @@
         userError,
         hasIncompleteEvent,
         hasInvalidEventTime,
+        hasInvalidEventRegistration,
         saveProgramEvent,
         refreshHistory,
       });
@@ -112,6 +113,7 @@
       if (message === 'poi_limit') return window.AppI18n.t('poiLimit');
       if (message === 'map_conflict') return window.AppI18n.t('mapConflict');
       if (message === 'invalid_event_time') return window.AppI18n.t('invalidEventTime');
+      if (message === 'invalid_event_registration') return window.AppI18n.t('invalidEventRegistration');
       if (message === 'event_owner_code_invalid') return window.AppI18n.t('eventOwnerCodeInvalid');
       if (message === 'event_owner_unavailable') return window.AppI18n.t('eventOwnerUnavailable');
       if (message === 'soundcloud_playlist_invalid') return window.AppI18n.t('soundcloudPlaylistInvalid');
@@ -747,6 +749,31 @@
         )
       );
     }
+    function hasInvalidEventRegistration(items) {
+      const invalid = (items || []).some((p) =>
+        Object.values(p.program || {}).some((events) =>
+          Array.isArray(events) &&
+          events.some((event) => {
+            if (!event) return false;
+            const capacity = event.capacity;
+            const remaining = event.placesRemaining;
+            return (
+              (capacity !== null &&
+                capacity !== undefined &&
+                (!Number.isInteger(capacity) || capacity < 0)) ||
+              (remaining !== null &&
+                remaining !== undefined &&
+                (!Number.isInteger(remaining) || remaining < 0)) ||
+              (remaining !== null &&
+                remaining !== undefined &&
+                (capacity === null || capacity === undefined || remaining > capacity))
+            );
+          })
+        )
+      );
+      if (invalid) say(window.AppI18n.t('invalidEventRegistration'), true);
+      return invalid;
+    }
     async function persistMap(successMessage = window.AppI18n.t('saveSuccess')) {
       if (data.timelines.length > 3) {
         say(window.AppI18n.t('timelineLimit'), true);
@@ -761,6 +788,7 @@
         say(window.AppI18n.t('invalidEventTime'), true);
         return;
       }
+      if (hasInvalidEventRegistration([...data.pois, ...data.timelines])) return;
       data.title = document.getElementById('title').value;
       data.customButton = {
         label: document.getElementById('custom-button-label').value.trim(),
@@ -883,6 +911,12 @@
         say(window.AppI18n.t('invalidEventTime'), true);
         return;
       }
+      if (
+        hasInvalidEventRegistration(
+          [data.pois.find((p) => p.id === (payload.poi?.id || payload.program?.id))].filter(Boolean)
+        )
+      )
+        return;
       try {
         const r = await fetch('api.php?action=' + action, {
           method: 'POST',
@@ -917,6 +951,7 @@
         say(window.AppI18n.t('invalidEventTime'), true);
         return;
       }
+      if (hasInvalidEventRegistration([p])) return;
       if (
         p.hasProgram === true &&
         Object.values(p.program || {}).some(
@@ -981,6 +1016,7 @@
         say(window.AppI18n.t('invalidEventTime'), true);
         return;
       }
+      if (hasInvalidEventRegistration([...data.pois, ...data.timelines])) return;
       window.trackAppEvent?.('Admin', 'poi_save_all');
       try {
         const r = await fetch('api.php?action=save-pois', {

@@ -140,12 +140,20 @@ function apiRestoreBackupAction(string $role, $action): void
         }
         foreach ((array) ($src['timelines'] ?? []) as $timeline) {
             if (is_array($timeline)) {
+                if (invalidProgramRegistration($timeline['program'] ?? [])) {
+                    respond(400, ['error' => 'invalid_event_registration']);
+                }
                 if (invalidProgramTimes($timeline['program'] ?? [])) {
                     respond(400, ['error' => 'invalid_event_time']);
                 }
                 if (cleanText($timeline['name'] ?? '', 60) === '') {
                     respond(400, ['error' => 'timeline_name_required']);
                 }
+            }
+        }
+        foreach ($src['pois'] as $poi) {
+            if (is_array($poi) && invalidProgramRegistration($poi['program'] ?? [])) {
+                respond(400, ['error' => 'invalid_event_registration']);
             }
         }
         if (($src['image'] ?? '') !== '' && $paths['image'] === '') {
