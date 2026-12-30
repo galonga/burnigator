@@ -31,6 +31,7 @@ Learn more, and see what Burnigator offers guests and organizers, at **[burnigat
 
 - **Interactive image map:** The visitor view opens on the timetable by default. Visitors can switch to the image map, which fits the full image into view the first time it is opened, then pan and zoom. POIs have Font Awesome icons and categories. Visitors can search places, show or hide POI names, and hide categories; owners can choose monochrome or colored POI icons.
 - **Festival timetable:** Browse the programme one day at a time, Monday through Sunday; days without events are hidden. The first day of the week (for example Thursday to Wednesday) is set in Configuration → General. Individual days can be disabled there too; they then disappear from the programme editor. Each day spans 24 hours, places appear as rows, and event blocks are positioned at their start and end times. An event that ends after midnight (for example 22:00–02:00) is drawn to midnight and continues on the next day. The current-time indicator, favourite filter, and event-category filters help visitors find programme items.
+- **Programme noticeboard:** A separate responsive view lists programme items with their time, place, description, registration status and manually maintained available places. Search covers titles, places, hosts and descriptions, and works with day and programme filters. A 15-minute programme-density bar counts overlapping programme items; it does not estimate visitors or room occupancy.
 - **Independent timelines:** Add up to three named programme rows that are not attached to a place.
 - **Deep links and sharing:** Events and places have links (`?event=<id>`, `?poi=<id>`). A Share button in the event details and the place popup uses the system share sheet or copies the link. Links open the event's details or the place on the map.
 - **Announcements and change marks:** The owner can publish a short banner for visitors (information or warning, dismissible), and events whose time, day, place or title changed are marked as recently changed for 24 hours.
@@ -193,6 +194,7 @@ Matomo tracking is off by default. It only runs when the owner enters a Matomo U
 | `lib/dashboard.php` | Pure counting helpers for the admin dashboard, loaded by `api.php` |
 | `lib/map_clean.php` | Pure validation and sanitising helpers for map data, loaded by `api.php` |
 | `assets/timetable-core.js` | Pure time, overnight-event and timeline helpers, shared by the visitor page and the tests |
+| `assets/program-noticeboard-core.js`, `assets/program-noticeboard.js` | Noticeboard search, programme density and responsive visitor cards |
 | `assets/map.js` | Map, timetable, favourites, search and visitor interactions |
 | `assets/map-export.js`, `assets/map-soundcloud.js`, `assets/map-ui.js` | JPG exports, SoundCloud player and small UI helpers, split out of `map.js` |
 | `assets/admin.js` | Admin editing and configuration |

@@ -102,7 +102,7 @@ echo appInitialThemeScript(is_array($publicMap) ? $publicMap : null);
       </div>
     </div>
     <nav class="visitor-nav">
-      <div class="visitor-tabs" role="tablist"><span id="custom-topbar-button"></span><button id="timetable-tab" class="visitor-tab chip-button active" type="button" role="tab" aria-selected="true" data-i18n="timetableTab">Programm</button><button id="map-tab" class="visitor-tab chip-button" type="button" role="tab" aria-selected="false" data-i18n="mapTab">Karte</button><button id="refresh-data" class="visitor-tab chip-button refresh-button" type="button" data-i18n-aria="refreshData" data-i18n-title="refreshData" aria-label="Aktualisieren" title="Aktualisieren"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span data-i18n="refreshData">Aktualisieren</span></button>
+      <div class="visitor-tabs" role="tablist"><span id="custom-topbar-button"></span><button id="timetable-tab" class="visitor-tab chip-button active" type="button" role="tab" aria-selected="true" data-i18n="timetableTab">Programm</button><button id="noticeboard-tab" class="visitor-tab chip-button" type="button" role="tab" aria-selected="false" data-i18n="noticeboardTab">Anzeigentafel</button><button id="map-tab" class="visitor-tab chip-button" type="button" role="tab" aria-selected="false" data-i18n="mapTab">Karte</button><button id="refresh-data" class="visitor-tab chip-button refresh-button" type="button" data-i18n-aria="refreshData" data-i18n-title="refreshData" aria-label="Aktualisieren" title="Aktualisieren"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span data-i18n="refreshData">Aktualisieren</span></button>
       </div>
     </nav><iframe id="soundcloud-widget" class="soundcloud-widget" title="SoundCloud festival playlist" aria-hidden="true" tabindex="-1" allow="autoplay" scrolling="no" frameborder="no" src="about:blank"></iframe>
   </header>
@@ -134,6 +134,10 @@ echo appInitialThemeScript(is_array($publicMap) ? $publicMap : null);
       <div id="timetable-content">
       </div><button id="export-day-jpg" class="button button-secondary subtle export-jpg-button" type="button" data-i18n="exportDayJpg">Diesen Tag als JPG exportieren</button>
     </section>
+    <section id="noticeboard-view" class="noticeboard-view" role="tabpanel" aria-labelledby="noticeboard-tab" hidden>
+      <h2 class="noticeboard-heading" data-i18n="noticeboardTab">Anzeigentafel</h2>
+      <div id="noticeboard-content"></div>
+    </section>
   </main>
   <footer class="owner-credit"><span data-i18n="ownerHint">Powered by|Powered by</span> <a href="https://burnigator.com" target="_blank" rel="noopener noreferrer">burnigator.com</a><span aria-hidden="true">·</span><a href="https://burnigator.com" target="_blank" rel="noopener noreferrer" data-i18n="sourceLink">Quellcode</a><?php 
 if ($impressUrl !== '') {
@@ -145,7 +149,7 @@ if ($impressUrl !== '') {
 <div id="share-toast" class="burnigator-toast" role="status" aria-live="polite" hidden></div>
 <div id="burnigator-easter-toast" class="burnigator-toast" role="status" aria-live="polite" hidden>
 </div>
-<script src="assets/vendor/leaflet/leaflet.js" crossorigin=""></script><script src="<?= assetUrl('assets/i18n.js') ?>"></script><script src="<?= assetUrl('assets/easter-egg.js') ?>"></script><script src="<?= assetUrl('assets/pwa.js') ?>"></script><script src="https://w.soundcloud.com/player/api.js" async></script><script src="assets/vendor/qrcode.min.js"></script><script src="<?= assetUrl('assets/stats.js') ?>"></script><script src="<?= assetUrl('assets/deeplink.js') ?>"></script><script src="<?= assetUrl('assets/timetable-core.js') ?>"></script><script src="<?= assetUrl('assets/map-ui.js') ?>"></script><script src="<?= assetUrl('assets/map-soundcloud.js') ?>"></script><script src="<?= assetUrl('assets/map-export.js') ?>"></script><script src="<?= assetUrl('assets/map.js') ?>"></script>
+<script src="assets/vendor/leaflet/leaflet.js" crossorigin=""></script><script src="<?= assetUrl('assets/i18n.js') ?>"></script><script src="<?= assetUrl('assets/easter-egg.js') ?>"></script><script src="<?= assetUrl('assets/pwa.js') ?>"></script><script src="https://w.soundcloud.com/player/api.js" async></script><script src="assets/vendor/qrcode.min.js"></script><script src="<?= assetUrl('assets/stats.js') ?>"></script><script src="<?= assetUrl('assets/deeplink.js') ?>"></script><script src="<?= assetUrl('assets/timetable-core.js') ?>"></script><script src="<?= assetUrl('assets/program-noticeboard-core.js') ?>"></script><script src="<?= assetUrl('assets/program-noticeboard.js') ?>"></script><script src="<?= assetUrl('assets/map-ui.js') ?>"></script><script src="<?= assetUrl('assets/map-soundcloud.js') ?>"></script><script src="<?= assetUrl('assets/map-export.js') ?>"></script><script src="<?= assetUrl('assets/map.js') ?>"></script>
 <script src="<?= assetUrl('assets/avatar.js') ?>"></script><script src="<?= assetUrl('assets/pinboard.js') ?>"></script>
 </body>
 </html>

@@ -38,6 +38,9 @@ function apiSaveAction($action): void
         respond(400, ['error' => 'Ungültige Daten.']);
     }
     foreach ((array) ($in['pois'] ?? []) as $incomingPoi) {
+        if (is_array($incomingPoi) && invalidProgramRegistration($incomingPoi['program'] ?? [])) {
+            respond(400, ['error' => 'invalid_event_registration']);
+        }
         if (is_array($incomingPoi) && invalidProgramTimes($incomingPoi['program'] ?? [])) {
             respond(400, ['error' => 'invalid_event_time']);
         }
@@ -98,6 +101,9 @@ function apiSaveAction($action): void
     }
     foreach ($rawTimelines as $timeline) {
         if (is_array($timeline)) {
+            if (invalidProgramRegistration($timeline['program'] ?? [])) {
+                respond(400, ['error' => 'invalid_event_registration']);
+            }
             if (invalidProgramTimes($timeline['program'] ?? [])) {
                 respond(400, ['error' => 'invalid_event_time']);
             }

@@ -153,6 +153,26 @@ function invalidProgramTimes($value): bool
     return false;
 }
 
+/** Registration fields are optional for older map data, but validated whenever supplied. */
+function invalidProgramRegistration($value): bool
+{
+    if (!is_array($value)) return false;
+    $statuses = ['none', 'open', 'soldOut', 'closed', 'unknown'];
+    foreach ($value as $entries) {
+        if (!is_array($entries)) continue;
+        foreach ($entries as $event) {
+            if (!is_array($event)) continue;
+            if (array_key_exists('registrationStatus', $event) && !in_array($event['registrationStatus'], $statuses, true)) return true;
+            $capacity = $event['capacity'] ?? null;
+            $remaining = $event['placesRemaining'] ?? null;
+            if ($capacity !== null && (!is_int($capacity) || $capacity < 0)) return true;
+            if ($remaining !== null && (!is_int($remaining) || $remaining < 0)) return true;
+            if ($remaining !== null && ($capacity === null || $remaining > $capacity)) return true;
+        }
+    }
+    return false;
+}
+
 function cleanIndependentTimelines($value): array
 {
     if (!is_array($value)) {
@@ -333,7 +353,15 @@ function cleanProgram($value): array
                 'linkUrl' => $linkUrl,
                 'linkText' => cleanText($event['linkText'] ?? '', 120),
                 'categories' => $selected,
+                'registrationStatus' => in_array($event['registrationStatus'] ?? null, ['none', 'open', 'soldOut', 'closed', 'unknown'], true) ? $event['registrationStatus'] : 'unknown',
             ];
+            foreach (['capacity', 'placesRemaining'] as $registrationField) {
+                if (isset($event[$registrationField]) && is_int($event[$registrationField])) {
+                    $entry[$registrationField] = $event[$registrationField];
+                }
+            }
+            $registrationUrl = cleanOptionalHttpUrl($event['registrationUrl'] ?? '');
+            if ($registrationUrl !== '') $entry['registrationUrl'] = $registrationUrl;
             if ($ownerHash !== '') {
                 $entry['ownerOrderHash'] = $ownerHash;
             }

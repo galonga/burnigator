@@ -10,6 +10,9 @@ function apiSaveTimelinesAction(array $in): void
         respond(400, ['error' => 'invalid_timelines']);
     }
     foreach ($inputTimelines as $timeline) {
+        if (is_array($timeline) && invalidProgramRegistration($timeline['program'] ?? [])) {
+            respond(400, ['error' => 'invalid_event_registration']);
+        }
         if (is_array($timeline) && invalidProgramTimes($timeline['program'] ?? [])) {
             respond(400, ['error' => 'invalid_event_time']);
         }
@@ -42,6 +45,9 @@ function apiSaveTimelinesAction(array $in): void
 /** POST save-program. */
 function apiSaveProgramAction(array $in): void
 {
+    if (invalidProgramRegistration($in['program']['program'] ?? [])) {
+        respond(400, ['error' => 'invalid_event_registration']);
+    }
     if (invalidProgramTimes($in['program']['program'] ?? [])) {
         respond(400, ['error' => 'invalid_event_time']);
     }

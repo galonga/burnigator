@@ -1,0 +1,40 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { buildNoticeboardItems, calculateDensity, filterItems } = require('../assets/program-noticeboard-core.js');
+
+const data = {
+  pois: [
+    { id: 'place1', name: 'Main Hall', hasProgram: true, program: {
+      fri: [
+        { id: 'late', start: '22:00', end: '02:00', text: 'Night workshop', host: 'Ada', description: 'Quiet crafts' },
+        { id: 'market', start: '10:00', end: '11:00', text: 'Morning market', host: 'Bo', description: 'Local food' },
+      ],
+      sat: [{ id: 'talk', start: '01:00', end: '01:30', text: 'Night talk', host: 'Ada', description: 'Stories' }],
+    } },
+  ],
+  timelines: [{ id: 'timeline1', name: 'Garden', program: { fri: [
+    { id: 'music', start: '10:15', end: '10:45', text: 'Music', host: 'Cy', description: 'Live set' },
+  ] } }],
+};
+
+const friday = buildNoticeboardItems(data, 'fri');
+assert.equal(friday.length, 3, 'all same-day place and independent timeline events are included');
+assert.equal(filterItems(friday, 'main hall').length, 2, 'search matches the event location');
+assert.equal(filterItems(friday, 'ada').length, 1, 'search matches the host');
+assert.equal(filterItems(friday, 'quiet crafts').length, 1, 'search matches the description');
+assert.equal(filterItems(friday, 'night workshop').length, 1, 'search matches the title');
+
+const saturday = buildNoticeboardItems(data, 'sat');
+assert.deepEqual(saturday.map((item) => [item.event.id, item.start, item.end, item.continued]), [
+  ['late', 0, 120, true],
+  ['talk', 60, 90, false],
+], 'the selected day includes prior-day overnight events');
+
+const density = calculateDensity(friday, '');
+assert.equal(density.length, 96, 'density uses 15-minute slots for the full day');
+assert.equal(density[40].count, 1, '10:00 slot includes the market');
+assert.equal(density[41].count, 2, '10:15 slot counts both overlapping events');
+assert.equal(density[41].level, 'medium', 'medium density is distinguished');
+assert.equal(calculateDensity(friday, 'Ada')[40].count, 0, 'density follows the active search');
+assert.equal(calculateDensity(friday, 'Ada')[88].count, 1, 'search matching applies to density across the day');
+console.log('programme noticeboard core tests passed');
