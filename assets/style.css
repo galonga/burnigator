@@ -619,21 +619,28 @@ small {
 .programme-density-segment.density-low { background: #70b64c; }
 .programme-density-segment.density-medium { background: #ffc43d; }
 .programme-density-segment.density-high { background: #f06c85; }
+#programme-density {
+  height: 7.68px;
+  margin: 0;
+  padding: 0 !important;
+  line-height: 0;
+}
 .programme-density-ruler {
   display: grid;
   grid-template-columns: repeat(96, minmax(0, 1fr));
   align-items: center;
   width: 100%;
-  height: 9.6px;
+  height: 7.68px;
   min-height: 0;
   padding: 0;
+  margin: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   cursor: crosshair;
   touch-action: pan-y;
 }
-.programme-density-segment { display: block; height: 9.6px; }
+.programme-density-segment { display: block; height: 7.68px; }
 .programme-density-ruler:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 .programme-density-sr-only {
   position: absolute;
