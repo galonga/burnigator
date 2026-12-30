@@ -624,7 +624,8 @@ small {
   grid-template-columns: repeat(96, minmax(0, 1fr));
   align-items: center;
   width: 100%;
-  min-height: 35px;
+  height: 9.6px;
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
