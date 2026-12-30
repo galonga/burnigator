@@ -154,15 +154,16 @@ function invalidProgramTimes($value): bool
 }
 
 /** Registration fields are optional for older map data, but validated whenever supplied. */
+const PROGRAM_REGISTRATION_STATUSES = ['none', 'open', 'soldOut', 'closed', 'unknown'];
+
 function invalidProgramRegistration($value): bool
 {
     if (!is_array($value)) return false;
-    $statuses = ['none', 'open', 'soldOut', 'closed', 'unknown'];
     foreach ($value as $entries) {
         if (!is_array($entries)) continue;
         foreach ($entries as $event) {
             if (!is_array($event)) continue;
-            if (array_key_exists('registrationStatus', $event) && !in_array($event['registrationStatus'], $statuses, true)) return true;
+            if (array_key_exists('registrationStatus', $event) && !in_array($event['registrationStatus'], PROGRAM_REGISTRATION_STATUSES, true)) return true;
             $capacity = $event['capacity'] ?? null;
             $remaining = $event['placesRemaining'] ?? null;
             if ($capacity !== null && (!is_int($capacity) || $capacity < 0)) return true;
@@ -353,7 +354,7 @@ function cleanProgram($value): array
                 'linkUrl' => $linkUrl,
                 'linkText' => cleanText($event['linkText'] ?? '', 120),
                 'categories' => $selected,
-                'registrationStatus' => in_array($event['registrationStatus'] ?? null, ['none', 'open', 'soldOut', 'closed', 'unknown'], true) ? $event['registrationStatus'] : 'unknown',
+                'registrationStatus' => in_array($event['registrationStatus'] ?? null, PROGRAM_REGISTRATION_STATUSES, true) ? $event['registrationStatus'] : 'unknown',
             ];
             foreach (['capacity', 'placesRemaining'] as $registrationField) {
                 if (isset($event[$registrationField]) && is_int($event[$registrationField])) {

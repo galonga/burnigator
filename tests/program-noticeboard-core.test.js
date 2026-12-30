@@ -23,6 +23,12 @@ assert.equal(filterItems(friday, 'main hall').length, 2, 'search matches the eve
 assert.equal(filterItems(friday, 'ada').length, 1, 'search matches the host');
 assert.equal(filterItems(friday, 'quiet crafts').length, 1, 'search matches the description');
 assert.equal(filterItems(friday, 'night workshop').length, 1, 'search matches the title');
+const filteredByProgramme = buildNoticeboardItems(
+  data,
+  'fri',
+  (_ownerId, _day, event) => event.id !== 'music'
+);
+assert.equal(filteredByProgramme.length, 2, 'active programme filters remove hidden events');
 
 const saturday = buildNoticeboardItems(data, 'sat');
 assert.deepEqual(saturday.map((item) => [item.event.id, item.start, item.end, item.continued]), [
@@ -33,8 +39,20 @@ assert.deepEqual(saturday.map((item) => [item.event.id, item.start, item.end, it
 const density = calculateDensity(friday, '');
 assert.equal(density.length, 96, 'density uses 15-minute slots for the full day');
 assert.equal(density[40].count, 1, '10:00 slot includes the market');
+assert.equal(density[40].level, 'low', 'a single item is low density');
 assert.equal(density[41].count, 2, '10:15 slot counts both overlapping events');
 assert.equal(density[41].level, 'medium', 'medium density is distinguished');
+assert.equal(
+  calculateDensity(filteredByProgramme)[41].count,
+  1,
+  'density respects active programme filters'
+);
+assert.equal(
+  calculateDensity([...friday, ...friday.filter((item) => item.start <= 615 && item.end > 615)])[41]
+    .level,
+  'high',
+  'four overlapping items are high density'
+);
 assert.equal(calculateDensity(friday, 'Ada')[40].count, 0, 'density follows the active search');
 assert.equal(calculateDensity(friday, 'Ada')[88].count, 1, 'search matching applies to density across the day');
 console.log('programme noticeboard core tests passed');

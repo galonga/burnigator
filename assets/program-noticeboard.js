@@ -4,6 +4,7 @@
     const host = document.getElementById('noticeboard-content');
     if (!host) return { render() {} };
     const { data, days, visible, isFavorite, openDetails } = ctx;
+    const registrationStatuses = root.BurnigatorProgramRegistration;
     let selectedDay = '';
     let query = '';
     const make = (tag, className, text) => {
@@ -77,25 +78,69 @@
       const densityBar = make('div', 'noticeboard-density-bar');
       densityBar.setAttribute('role', 'group');
       densityBar.setAttribute('aria-label', t('programmeDensity'));
-      core.calculateDensity(items, query, root.AppI18n.lang()).forEach((slot) => {
+      const densitySlots = core.calculateDensity(items, query, root.AppI18n.lang());
+      for (let hour = 0; hour < 24; hour++) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'button-light noticeboard-density-slot density-' + slot.level;
-        button.dataset.minute = String(slot.start);
-        const time =
-          String(Math.floor(slot.start / 60)).padStart(2, '0') +
-          ':' +
-          String(slot.start % 60).padStart(2, '0');
-        const levelKey = 'density' + slot.level[0].toUpperCase() + slot.level.slice(1);
-        button.setAttribute(
-          'aria-label',
-          t('densitySlotLabel')
+        button.className = 'button-light noticeboard-density-hour';
+        button.dataset.hour = String(hour);
+        const hourSlots = densitySlots.slice(hour * 4, hour * 4 + 4);
+        const quarterLabels = hourSlots.map((slot) => {
+          const time =
+            String(Math.floor(slot.start / 60)).padStart(2, '0') +
+            ':' +
+            String(slot.start % 60).padStart(2, '0');
+          const levelKey = 'density' + slot.level[0].toUpperCase() + slot.level.slice(1);
+          return t('densitySlotLabel')
             .replace('{time}', time)
             .replace('{level}', t(levelKey))
-            .replace('{count}', String(slot.count))
-        );
-        button.title = button.getAttribute('aria-label');
-        button.onclick = () => {
+            .replace('{count}', String(slot.count));
+        });
+        const hourLabel =
+          String(hour).padStart(2, '0') + ':00–' + String(hour + 1).padStart(2, '0') + ':00';
+        let selectedQuarter = 0;
+        const syncQuarter = () => {
+          button.setAttribute('aria-valuenow', String(selectedQuarter));
+          button.setAttribute('aria-valuetext', quarterLabels[selectedQuarter]);
+        };
+        button.setAttribute('role', 'slider');
+        button.setAttribute('aria-label', hourLabel + ' · ' + quarterLabels.join('; '));
+        button.setAttribute('aria-valuemin', '0');
+        button.setAttribute('aria-valuemax', '3');
+        syncQuarter();
+        button.title = hourLabel + ': ' + quarterLabels.join(' · ');
+        hourSlots.forEach((slot) => {
+          const quarter = make('span', 'noticeboard-density-quarter density-' + slot.level);
+          quarter.setAttribute('aria-hidden', 'true');
+          button.appendChild(quarter);
+        });
+        button.onkeydown = (event) => {
+          if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            selectedQuarter = Math.min(3, selectedQuarter + 1);
+            syncQuarter();
+          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+            event.preventDefault();
+            selectedQuarter = Math.max(0, selectedQuarter - 1);
+            syncQuarter();
+          } else if (event.key === 'Home') {
+            event.preventDefault();
+            selectedQuarter = 0;
+            syncQuarter();
+          } else if (event.key === 'End') {
+            event.preventDefault();
+            selectedQuarter = 3;
+            syncQuarter();
+          }
+        };
+        button.onclick = (event) => {
+          const rect = button.getBoundingClientRect();
+          if (event.detail !== 0) {
+            const offset = event.clientX - rect.left;
+            selectedQuarter = Math.max(0, Math.min(3, Math.floor((offset / rect.width) * 4)));
+            syncQuarter();
+          }
+          const slot = hourSlots[selectedQuarter];
           const target = filtered.find((item) => item.start <= slot.start && slot.start < item.end);
           if (target) scrollToItem(target);
           else {
@@ -104,7 +149,7 @@
           }
         };
         densityBar.appendChild(button);
-      });
+      }
       density.appendChild(densityBar);
       const legend = make('ul', 'noticeboard-density-legend');
       ['low', 'medium', 'high'].forEach((level) => {
@@ -135,18 +180,9 @@
         title.type = 'button';
         title.className = 'noticeboard-title button-text';
         title.textContent = item.event.text || t('eventTitle');
-        title.onclick = () => openDetails(title, item);
+        openDetails(title, item);
         const location = make('p', 'noticeboard-location', item.location);
-        const statusValue = [
-          'none',
-          'open',
-          'soldOut',
-          'closed',
-          'unknown',
-        ].includes(item.event.registrationStatus)
-          ? item.event.registrationStatus
-          : 'unknown';
-        const statusKey = 'registration' + statusValue[0].toUpperCase() + statusValue.slice(1);
+        const statusKey = registrationStatuses.statusKey(item.event.registrationStatus);
         const registration = make('p', 'noticeboard-registration');
         const status = make('span', 'registration-status', t(statusKey));
         status.dataset.i18n = statusKey;

@@ -447,7 +447,7 @@ input[type='color'] {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: 30px;
   margin: 0;
   opacity: 0;
   cursor: pointer;
@@ -596,23 +596,32 @@ small {
 }
 .noticeboard-density-bar {
   display: grid;
-  grid-template-columns: repeat(96, minmax(8px, 1fr));
+  grid-template-columns: repeat(24, minmax(44px, 1fr));
   gap: 2px;
   overflow-x: auto;
   padding: 2px;
 }
-.noticeboard-density-slot {
-  min-width: 8px;
+.noticeboard-density-hour {
+  display: flex;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0;
+  gap: 2px;
+  padding: 5px 3px;
   border-radius: 3px;
   cursor: pointer;
 }
-.noticeboard-density-slot.density-low,
+.noticeboard-density-quarter {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border-radius: 2px;
+}
+.noticeboard-density-quarter.density-low,
 .density-legend-low::before { background: var(--color-surface-container); }
-.noticeboard-density-slot.density-medium,
+.noticeboard-density-quarter.density-medium,
 .density-legend-medium::before { background: var(--color-accent-container); }
-.noticeboard-density-slot.density-high,
+.noticeboard-density-quarter.density-high,
 .density-legend-high::before { background: var(--color-primary); }
 .noticeboard-density-legend {
   display: flex;
@@ -687,7 +696,7 @@ small {
 @media (max-width: 759px) {
   .noticeboard-view { width: calc(100% - 2 * var(--space-3)); }
   .noticeboard-card { padding: var(--space-3); }
-  .noticeboard-density-bar { grid-template-columns: repeat(96, 10px); }
+  .noticeboard-density-bar { grid-template-columns: repeat(24, 44px); }
 }
 .timetable-scroll {
   overflow: auto;

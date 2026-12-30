@@ -18,6 +18,7 @@
         saveProgramEvent,
         refreshHistory,
       } = ctx;
+      const registrationStatuses = window.BurnigatorProgramRegistration;
       function normalizeProgram(program) {
         const out = {};
         const allowed = eventCategories.map((x) => x[0]);
@@ -39,13 +40,7 @@
               categories: Array.isArray(e.categories)
                 ? [...new Set(e.categories.filter((x) => allowed.includes(x)))]
                 : [],
-              registrationStatus: [
-                'none',
-                'open',
-                'soldOut',
-                'closed',
-                'unknown',
-              ].includes(e.registrationStatus)
+              registrationStatus: registrationStatuses.isValidStatus(e.registrationStatus)
                 ? e.registrationStatus
                 : 'unknown',
               capacity: Number.isInteger(e.capacity) && e.capacity >= 0 ? e.capacity : null,
@@ -313,13 +308,7 @@
               categorySection.appendChild(picker);
               const registrationSection = section('registrationSection');
               const registrationStatus = document.createElement('select');
-              [
-                ['none', 'registrationNone'],
-                ['open', 'registrationOpen'],
-                ['soldOut', 'registrationSoldOut'],
-                ['closed', 'registrationClosed'],
-                ['unknown', 'registrationUnknown'],
-              ].forEach(([value, key]) => {
+              registrationStatuses.statuses.forEach(({ value, key }) => {
                 const option = document.createElement('option');
                 option.value = value;
                 option.textContent = window.AppI18n.t(key);

@@ -194,7 +194,7 @@ Matomo tracking is off by default. It only runs when the owner enters a Matomo U
 | `lib/dashboard.php` | Pure counting helpers for the admin dashboard, loaded by `api.php` |
 | `lib/map_clean.php` | Pure validation and sanitising helpers for map data, loaded by `api.php` |
 | `assets/timetable-core.js` | Pure time, overnight-event and timeline helpers, shared by the visitor page and the tests |
-| `assets/program-noticeboard-core.js`, `assets/program-noticeboard.js` | Noticeboard search, programme density and responsive visitor cards |
+| `assets/program-registration.js`, `assets/program-noticeboard-core.js`, `assets/program-noticeboard.js` | Shared registration statuses, noticeboard search, programme density and responsive visitor cards |
 | `assets/map.js` | Map, timetable, favourites, search and visitor interactions |
 | `assets/map-export.js`, `assets/map-soundcloud.js`, `assets/map-ui.js` | JPG exports, SoundCloud player and small UI helpers, split out of `map.js` |
 | `assets/admin.js` | Admin editing and configuration |

@@ -1474,17 +1474,9 @@
       };
       syncClash();
       popup.appendChild(clashNote);
-      const registrationStatus = [
-        'none',
-        'open',
-        'soldOut',
-        'closed',
-        'unknown',
-      ].includes(event.registrationStatus)
-        ? event.registrationStatus
-        : 'unknown';
-      const registrationKey =
-        'registration' + registrationStatus[0].toUpperCase() + registrationStatus.slice(1);
+      const registrationKey = window.BurnigatorProgramRegistration.statusKey(
+        event.registrationStatus
+      );
       const registration = document.createElement('p');
       registration.className = 'program-tooltip-registration';
       registration.textContent = window.AppI18n.t(registrationKey);
