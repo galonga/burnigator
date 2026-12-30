@@ -1125,7 +1125,6 @@
     const today = festivalDay();
     if (!daySelectionTouched && visibleDays.includes(today)) selectedDay = today;
     else if (!visibleDays.includes(selectedDay)) selectedDay = visibleDays[0] || today;
-    programmeDensity?.render(selectedDay);
     visibleDays.forEach((day) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -1200,6 +1199,9 @@
       hourLabels.appendChild(label);
     }
     axisHead.appendChild(hourLabels);
+    const densityHost = document.createElement('div');
+    densityHost.id = 'programme-density';
+    axisHead.appendChild(densityHost);
     hr.appendChild(axisHead);
     head.appendChild(hr);
     const tbody = document.createElement('tbody');
@@ -1290,6 +1292,7 @@
     table.append(head, tbody);
     scroll.appendChild(table);
     host.appendChild(scroll);
+    programmeDensity?.render(selectedDay, densityHost);
     if (previousScrollLeft) scroll.scrollLeft = previousScrollLeft;
     renderClashSummary();
     updateCurrentTimeIndicators();

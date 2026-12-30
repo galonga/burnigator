@@ -616,47 +616,15 @@ small {
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-.programme-density { margin: 0 0 var(--space-2); }
-.programme-density-heading { display: flex; align-items: center; gap: var(--space-3); }
-.programme-density-heading h2 {
-  flex: 0 0 auto;
-  margin: 0;
-  color: var(--color-on-surface-variant);
-  font-size: var(--type-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.programme-density-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  color: var(--color-on-surface-variant);
-  font-size: var(--type-caption);
-  list-style: none;
-}
-.programme-density-legend li::before {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: var(--space-1);
-  border-radius: 2px;
-  content: '';
-  vertical-align: -1px;
-}
-.programme-density .density-legend-low::before,
 .programme-density-segment.density-low { background: #70b64c; }
-.programme-density .density-legend-medium::before,
 .programme-density-segment.density-medium { background: #ffc43d; }
-.programme-density .density-legend-high::before,
 .programme-density-segment.density-high { background: #f06c85; }
 .programme-density-ruler {
   display: grid;
   grid-template-columns: repeat(96, minmax(0, 1fr));
   align-items: center;
   width: 100%;
-  min-height: 44px;
+  min-height: 35px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -664,17 +632,8 @@ small {
   cursor: crosshair;
   touch-action: pan-y;
 }
-.programme-density-segment { display: block; height: 12px; }
+.programme-density-segment { display: block; height: 9.6px; }
 .programme-density-ruler:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
-.programme-density-axis {
-  display: grid;
-  grid-template-columns: repeat(24, minmax(0, 1fr));
-  color: var(--color-on-surface-variant);
-  font-size: 0.65rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-.programme-density-axis span { text-align: left; }
 .programme-density-sr-only {
   position: absolute;
   width: 1px;
@@ -735,8 +694,6 @@ small {
   .noticeboard-columns span:nth-child(4) { display: none; }
   .noticeboard-location,
   .noticeboard-note { grid-column: 2; }
-  .programme-density-heading { gap: var(--space-2); }
-  .programme-density-legend { gap: var(--space-2); font-size: 0.66rem; }
 }
 .noticeboard-mode > .topbar,
 .noticeboard-mode > .owner-credit { display: none !important; }
@@ -1041,11 +998,11 @@ small {
   width: 210px;
 }
 .festival-timetable .timeline-axis-heading {
-  height: 48px;
+  height: auto;
   padding: 0 !important;
 }
 .hour-labels {
-  height: 48px;
+  height: 32px;
   display: grid;
   grid-template-columns: repeat(24, minmax(0, 1fr));
   align-items: center;

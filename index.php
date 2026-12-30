@@ -131,7 +131,6 @@ echo appInitialThemeScript(is_array($publicMap) ? $publicMap : null);
         <div id="timetable-days" class="timetable-days" role="tablist" aria-label="Tag auswählen" data-i18n-aria="timetableDayHeading">
         </div>
       </div>
-      <div id="programme-density"></div>
       <div id="timetable-content">
       </div><button id="export-day-jpg" class="button button-secondary subtle export-jpg-button" type="button" data-i18n="exportDayJpg">Diesen Tag als JPG exportieren</button>
     </section>
