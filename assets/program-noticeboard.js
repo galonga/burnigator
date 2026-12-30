@@ -71,7 +71,6 @@
     };
     const render = () => {
       const active = document.activeElement;
-      const densityWasOpen = host.querySelector('.noticeboard-density-details')?.open || false;
       const focusState = host.contains(active)
         ? active.classList.contains('noticeboard-search')
           ? { type: 'search', start: active.selectionStart, end: active.selectionEnd }
@@ -119,18 +118,29 @@
       searchLabel.append(searchCaption, search);
       host.appendChild(searchLabel);
 
-      const densityDetails = document.createElement('details');
-      densityDetails.className = 'noticeboard-density-details';
-      densityDetails.open = densityWasOpen;
-      const densitySummary = make('summary', '', t('programmeDensity'));
-      densitySummary.dataset.i18n = 'programmeDensity';
-      densityDetails.appendChild(densitySummary);
-      const densityHint = make('p', 'noticeboard-density-hint', t('programmeDensityHint'));
+      const density = make('section', 'noticeboard-density');
+      const densityHead = make('div', 'noticeboard-density-head');
+      const densityTitle = make('h2', '', t('programmeDensity'));
+      densityTitle.dataset.i18n = 'programmeDensity';
+      densityTitle.id = 'noticeboard-density-title';
+      const densityHint = make('p', 'noticeboard-sr-only', t('programmeDensityHint'));
       densityHint.dataset.i18n = 'programmeDensityHint';
-      densityDetails.appendChild(densityHint);
+      densityHint.id = 'noticeboard-density-description';
+      const legend = make('ul', 'noticeboard-density-legend');
+      ['low', 'medium', 'high'].forEach((level) => {
+        const key = 'density' + level[0].toUpperCase() + level.slice(1);
+        const item = make('li', 'density-legend-' + level, t(key));
+        item.dataset.i18n = key;
+        legend.appendChild(item);
+      });
+      densityHead.append(densityTitle, legend);
+      density.append(densityHead, densityHint);
+      const densityTrack = make('div', 'noticeboard-density-track');
       const densityBar = make('div', 'noticeboard-density-bar');
       densityBar.setAttribute('role', 'group');
       densityBar.setAttribute('aria-label', t('programmeDensity'));
+      densityBar.setAttribute('aria-labelledby', densityTitle.id);
+      densityBar.setAttribute('aria-describedby', densityHint.id);
       const densitySlots = root.BurnigatorNoticeboardCore.calculateDensity(
         dayItems,
         query,
@@ -150,8 +160,7 @@
             .replace('{level}', t(levelKey))
             .replace('{count}', String(slot.count));
         });
-        const hourLabel =
-          String(hour).padStart(2, '0') + ':00–' + String(hour + 1).padStart(2, '0') + ':00';
+        const hourLabel = String(hour).padStart(2, '0') + ':00–' + String(hour + 1).padStart(2, '0') + ':00';
         let selectedQuarter = 0;
         const syncQuarter = () => {
           button.setAttribute('aria-valuenow', String(selectedQuarter));
@@ -200,16 +209,15 @@
         };
         densityBar.appendChild(button);
       }
-      densityDetails.appendChild(densityBar);
-      const legend = make('ul', 'noticeboard-density-legend');
-      ['low', 'medium', 'high'].forEach((level) => {
-        const key = 'density' + level[0].toUpperCase() + level.slice(1);
-        const item = make('li', 'density-legend-' + level, t(key));
-        item.dataset.i18n = key;
-        legend.appendChild(item);
-      });
-      densityDetails.appendChild(legend);
-      host.appendChild(densityDetails);
+      densityTrack.appendChild(densityBar);
+      const densityAxis = make('div', 'noticeboard-density-axis');
+      densityAxis.setAttribute('aria-hidden', 'true');
+      for (let hour = 0; hour < 24; hour++) {
+        densityAxis.appendChild(make('span', '', String(hour).padStart(2, '0')));
+      }
+      densityTrack.appendChild(densityAxis);
+      density.appendChild(densityTrack);
+      host.appendChild(density);
 
       const columns = make('div', 'noticeboard-columns');
       ['noticeboardTimeColumn', 'noticeboardEventColumn', 'noticeboardPlaceColumn', 'noticeboardNoteColumn'].forEach((key) => {
