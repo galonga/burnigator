@@ -562,6 +562,7 @@ small {
   min-height: calc(100vh - 62px);
   margin: 0;
   padding: clamp(16px, 3vw, 40px);
+  font-family: "Doto", "Courier New", monospace;
   background: #0c1732;
   color: #e0e7ff;
 }
@@ -598,7 +599,7 @@ small {
 }
 .noticeboard-clock {
   color: #f0f3ff;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: inherit;
   font-size: clamp(2rem, 5vw, 4rem);
   font-variant-numeric: tabular-nums;
   line-height: 1;
