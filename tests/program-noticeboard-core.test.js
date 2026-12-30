@@ -1,11 +1,17 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { buildNoticeboardItems, calculateDensity, filterItems } = require('../assets/program-noticeboard-core.js');
+const {
+  buildNoticeboardItems,
+  calculateDensity,
+  filterItems,
+  upcomingItems,
+} = require('../assets/program-noticeboard-core.js');
 
 const data = {
   pois: [
     { id: 'place1', name: 'Main Hall', hasProgram: true, program: {
       fri: [
+        { id: 'finished', start: '08:00', end: '09:00', text: 'Finished event' },
         { id: 'late', start: '22:00', end: '02:00', text: 'Night workshop', host: 'Ada', description: 'Quiet crafts' },
         { id: 'market', start: '10:00', end: '11:00', text: 'Morning market', host: 'Bo', description: 'Local food' },
       ],
@@ -18,17 +24,22 @@ const data = {
 };
 
 const friday = buildNoticeboardItems(data, 'fri');
-assert.equal(friday.length, 3, 'all same-day place and independent timeline events are included');
-assert.equal(filterItems(friday, 'main hall').length, 2, 'search matches the event location');
+assert.equal(friday.length, 4, 'all same-day place and independent timeline events are included');
+assert.equal(filterItems(friday, 'main hall').length, 3, 'search matches the event location');
 assert.equal(filterItems(friday, 'ada').length, 1, 'search matches the host');
 assert.equal(filterItems(friday, 'quiet crafts').length, 1, 'search matches the description');
 assert.equal(filterItems(friday, 'night workshop').length, 1, 'search matches the title');
+assert.deepEqual(
+  upcomingItems(friday, 630).map((item) => item.event.id),
+  ['market', 'music', 'late'],
+  'currently running and later events remain while ended events are omitted'
+);
 const filteredByProgramme = buildNoticeboardItems(
   data,
   'fri',
   (_ownerId, _day, event) => event.id !== 'music'
 );
-assert.equal(filteredByProgramme.length, 2, 'active programme filters remove hidden events');
+assert.equal(filteredByProgramme.length, 3, 'active programme filters remove hidden events');
 
 const saturday = buildNoticeboardItems(data, 'sat');
 assert.deepEqual(saturday.map((item) => [item.event.id, item.start, item.end, item.continued]), [

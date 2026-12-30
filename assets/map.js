@@ -556,7 +556,6 @@
   window.addEventListener('burnigator-event-auth-changed', loadEventOwnerStatus);
   noticeboard = window.BurnigatorNoticeboard.create({
     data,
-    days: dayKeys,
     visible: (ownerId, day, event) => eventShown(ownerId, day, event),
     isFavorite: (ownerId, day, event) => eventIsFavorite(ownerId, day, event),
     openDetails: (trigger, item) =>
@@ -1810,14 +1809,11 @@
     document.getElementById('timetable-view').hidden = !timetable;
     document.getElementById('noticeboard-view').hidden = !noticeboardView;
     const mapTab = document.getElementById('map-tab'),
-      timeTab = document.getElementById('timetable-tab'),
-      noticeTab = document.getElementById('noticeboard-tab');
+      timeTab = document.getElementById('timetable-tab');
     mapTab.classList.toggle('active', !timetable && !noticeboardView);
     timeTab.classList.toggle('active', timetable);
-    noticeTab.classList.toggle('active', noticeboardView);
     mapTab.setAttribute('aria-selected', String(!timetable && !noticeboardView));
     timeTab.setAttribute('aria-selected', String(timetable));
-    noticeTab.setAttribute('aria-selected', String(noticeboardView));
     if (timetable) setTimeout(positionTodayTimelineOnMobile, 50);
     else if (!noticeboardView)
       setTimeout(() => {
@@ -1831,7 +1827,6 @@
   }
   document.getElementById('map-tab').onclick = () => switchTab('map');
   document.getElementById('timetable-tab').onclick = () => switchTab('timetable');
-  document.getElementById('noticeboard-tab').onclick = () => switchTab('noticeboard');
   let restoredTab = '';
   try {
     const urlTab = new URL(window.location.href).searchParams.get('burnigatorView');

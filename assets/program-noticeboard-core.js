@@ -81,7 +81,11 @@
     return items.filter((item) => matchesSearch(item, query, locale));
   }
 
-  const api = { matchesSearch, buildNoticeboardItems, calculateDensity, filterItems };
+  function upcomingItems(items, minute) {
+    return items.filter((item) => item.end > minute);
+  }
+
+  const api = { matchesSearch, buildNoticeboardItems, calculateDensity, filterItems, upcomingItems };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BurnigatorNoticeboardCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

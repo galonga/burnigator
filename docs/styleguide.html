@@ -661,16 +661,15 @@
             </div>
           </div>
           <h3>Programme noticeboard</h3>
-          <p>Search, day selection, density segments, and event cards share the visitor control and card tokens.</p>
+          <p>The board shows today's current and upcoming items in a compact list. Search stays available; programme density is collapsible.</p>
           <div class="noticeboard-view">
-            <div class="noticeboard-toolbar">
-              <label class="noticeboard-search-label"><span>Search programme</span><input class="noticeboard-search" type="search" value="market"></label>
-              <div class="noticeboard-days"><button class="chip-button noticeboard-day" type="button">Friday</button><button class="chip-button noticeboard-day active" type="button" aria-pressed="true">Saturday</button></div>
-            </div>
-            <section class="noticeboard-density"><h2>Programme density</h2><div class="noticeboard-density-bar" role="group" aria-label="Programme density">
+            <header class="noticeboard-board-head"><div class="noticeboard-board-identity"><h2>Noticeboard</h2><p class="noticeboard-event-title">Sample festival</p></div><div class="noticeboard-board-clock"><time class="noticeboard-clock">10:35:05</time><p class="noticeboard-date">Saturday, 30 December</p></div></header>
+            <label class="noticeboard-search-label"><span>Search programme</span><input class="noticeboard-search" type="search" value="market"></label>
+            <details class="noticeboard-density-details"><summary>Programme density</summary><p class="noticeboard-density-hint">Shows overlapping programme items, not attendee numbers or room occupancy.</p><div class="noticeboard-density-bar" role="group" aria-label="Programme density">
               <button class="button-light noticeboard-density-hour" type="button" aria-label="10:00 to 11:00; 10:00 low, 1 programme item; 10:15 medium, 2 programme items; 10:30 high, 4 programme items; 10:45 low, 1 programme item"><span class="noticeboard-density-quarter density-low" aria-hidden="true"></span><span class="noticeboard-density-quarter density-medium" aria-hidden="true"></span><span class="noticeboard-density-quarter density-high" aria-hidden="true"></span><span class="noticeboard-density-quarter density-low" aria-hidden="true"></span></button>
-            </div><ul class="noticeboard-density-legend"><li class="density-legend-low">Low</li><li class="density-legend-medium">Medium</li><li class="density-legend-high">High</li></ul></section>
-            <div class="noticeboard-list"><article class="noticeboard-card"><p class="noticeboard-time">10:30–11:30</p><button class="noticeboard-title button-text" type="button">Morning market</button><p class="noticeboard-location">North courtyard</p><p class="noticeboard-registration"><span class="registration-status">Registration open</span> · 8 of 20 places available</p><p class="noticeboard-description">Local makers and warm drinks.</p></article></div>
+            </div><ul class="noticeboard-density-legend"><li class="density-legend-low">Low</li><li class="density-legend-medium">Medium</li><li class="density-legend-high">High</li></ul></details>
+            <div class="noticeboard-columns"><span>Time</span><span>Event</span><span>Place</span><span>Note</span></div>
+            <ol class="noticeboard-list"><li class="noticeboard-row"><time class="noticeboard-time">10:30–11:30</time><button class="noticeboard-title button-text" type="button">Morning market</button><span class="noticeboard-location">North courtyard</span><div class="noticeboard-note"><p class="noticeboard-registration">Registration open · 8 of 20 places available</p><p class="noticeboard-description">Local makers and warm drinks.</p></div></li></ol>
           </div>
         </section>
 

@@ -102,7 +102,7 @@ echo appInitialThemeScript(is_array($publicMap) ? $publicMap : null);
       </div>
     </div>
     <nav class="visitor-nav">
-      <div class="visitor-tabs" role="tablist"><span id="custom-topbar-button"></span><button id="timetable-tab" class="visitor-tab chip-button active" type="button" role="tab" aria-selected="true" data-i18n="timetableTab">Programm</button><button id="noticeboard-tab" class="visitor-tab chip-button" type="button" role="tab" aria-selected="false" data-i18n="noticeboardTab">Anzeigentafel</button><button id="map-tab" class="visitor-tab chip-button" type="button" role="tab" aria-selected="false" data-i18n="mapTab">Karte</button><button id="refresh-data" class="visitor-tab chip-button refresh-button" type="button" data-i18n-aria="refreshData" data-i18n-title="refreshData" aria-label="Aktualisieren" title="Aktualisieren"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span data-i18n="refreshData">Aktualisieren</span></button>
+      <div class="visitor-tabs" role="tablist"><span id="custom-topbar-button"></span><button id="timetable-tab" class="visitor-tab chip-button active" type="button" role="tab" aria-selected="true" data-i18n="timetableTab">Programm</button><button id="map-tab" class="visitor-tab chip-button" type="button" role="tab" aria-selected="false" data-i18n="mapTab">Karte</button><button id="refresh-data" class="visitor-tab chip-button refresh-button" type="button" data-i18n-aria="refreshData" data-i18n-title="refreshData" aria-label="Aktualisieren" title="Aktualisieren"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span data-i18n="refreshData">Aktualisieren</span></button>
       </div>
     </nav><iframe id="soundcloud-widget" class="soundcloud-widget" title="SoundCloud festival playlist" aria-hidden="true" tabindex="-1" allow="autoplay" scrolling="no" frameborder="no" src="about:blank"></iframe>
   </header>
@@ -134,8 +134,7 @@ echo appInitialThemeScript(is_array($publicMap) ? $publicMap : null);
       <div id="timetable-content">
       </div><button id="export-day-jpg" class="button button-secondary subtle export-jpg-button" type="button" data-i18n="exportDayJpg">Diesen Tag als JPG exportieren</button>
     </section>
-    <section id="noticeboard-view" class="noticeboard-view" role="tabpanel" aria-labelledby="noticeboard-tab" hidden>
-      <h2 class="noticeboard-heading" data-i18n="noticeboardTab">Anzeigentafel</h2>
+    <section id="noticeboard-view" class="noticeboard-view" aria-label="Anzeigentafel" data-i18n-aria="noticeboardTab" hidden>
       <div id="noticeboard-content"></div>
     </section>
   </main>
